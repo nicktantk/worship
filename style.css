@@ -25,6 +25,26 @@ body {
 
 main { max-width: 720px; margin: 0 auto; padding: 16px; }
 
+/* Search */
+.search {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border: 1px solid #d6d2ca;
+  border-radius: 10px;
+  font-size: 1rem;
+  background: #fff;
+}
+.search:focus { outline: 2px solid #2f3e5c; outline-offset: -1px; }
+
+.pending-badge {
+  flex-shrink: 0;
+  margin-left: 12px;
+  font-size: 0.75rem;
+  color: #999;
+}
+.song-list a.no-chart .song-title { color: #666; font-weight: 500; }
+
 /* Song list */
 .song-list { list-style: none; margin: 0; padding: 0; }
 .song-list a {

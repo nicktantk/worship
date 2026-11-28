@@ -18,11 +18,17 @@ To try it on your computer first, just double-click `index.html`.
 
 ## Adding or editing songs
 
-All songs live in `songs.js`. Each song is a block like this:
+All songs live in `songs.js`. Songs without a chart yet are one-liners:
+
+```js
+{ title: "Way Maker", artist: "Leeland" },
+```
+
+They show in the list as "No chart yet". To fill one in, replace that line with a full entry like this:
 
 ```js
 {
-  id: "my-new-song",            // used in the link: #/song/my-new-song
+  // id is optional; it is made from the title automatically
   chordpro: `
 {title: My New Song}
 {artist: Songwriter Name}

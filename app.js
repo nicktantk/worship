@@ -127,11 +127,31 @@
     keyBySong: {} // chosen key for this visit, per song
   };
 
+  function slugify(text) {
+    return text.toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
   var songs = (window.SONGS || []).map(function (s) {
-    var parsed = parseChordPro(s.chordpro);
-    parsed.id = s.id;
+    var parsed = s.chordpro
+      ? parseChordPro(s.chordpro)
+      : { title: "", artist: "", key: "", sections: [] };
+    parsed.title = parsed.title || s.title || "Untitled";
+    parsed.artist = parsed.artist || s.artist || "";
+    parsed.key = parsed.key || s.key || "";
+    parsed.id = s.id || slugify(parsed.title);
+    parsed.hasChart = parsed.sections.length > 0;
+    parsed.searchText = (parsed.title + " " + parsed.artist + " " +
+      parsed.sections.map(function (sec) {
+        return sec.lines.map(function (l) {
+          return l.segments ? l.segments.map(function (g) { return g.text; }).join("") : "";
+        }).join(" ");
+      }).join(" ")).toLowerCase();
     return parsed;
   });
+
+  var searchQuery = "";
 
   var app = document.getElementById("app");
   var titleEl = document.getElementById("page-title");
@@ -155,23 +175,48 @@
       return;
     }
 
+    var search = el("input", "search");
+    search.type = "search";
+    search.placeholder = "Search " + songs.length + " songs by title, artist or lyrics";
+    search.value = searchQuery;
+    app.appendChild(search);
+
     var list = el("ul", "song-list");
-    songs
-      .slice()
-      .sort(function (a, b) { return a.title.localeCompare(b.title); })
-      .forEach(function (song) {
+    app.appendChild(list);
+    var none = el("p", "empty", "No songs match.");
+    app.appendChild(none);
+
+    var sorted = songs.slice().sort(function (a, b) {
+      return a.title.localeCompare(b.title);
+    });
+
+    function fill() {
+      var q = searchQuery.trim().toLowerCase();
+      list.innerHTML = "";
+      var shown = 0;
+      sorted.forEach(function (song) {
+        if (q && song.searchText.indexOf(q) === -1) return;
+        shown++;
         var li = el("li");
-        var a = el("a");
+        var a = el("a", song.hasChart ? "" : "no-chart");
         a.href = "#/song/" + encodeURIComponent(song.id);
         var info = el("div");
         info.appendChild(el("div", "song-title", song.title));
         if (song.artist) info.appendChild(el("div", "song-artist", song.artist));
         a.appendChild(info);
-        if (song.key) a.appendChild(el("span", "key-badge", song.key));
+        if (!song.hasChart) a.appendChild(el("span", "pending-badge", "No chart yet"));
+        else if (song.key) a.appendChild(el("span", "key-badge", song.key));
         li.appendChild(a);
         list.appendChild(li);
       });
-    app.appendChild(list);
+      none.hidden = shown > 0;
+    }
+
+    search.addEventListener("input", function () {
+      searchQuery = search.value;
+      fill();
+    });
+    fill();
   }
 
   function renderSong(song) {
@@ -184,6 +229,14 @@
     var targetKey = state.keyBySong[song.id] || originalKey;
 
     if (song.artist) app.appendChild(el("p", "song-meta", song.artist));
+
+    if (!song.hasChart) {
+      app.appendChild(el("p", "empty",
+        "The chart for this song hasn't been added yet. Paste it into songs.js " +
+        "from your church's licensed copy (e.g. CCLI SongSelect)."));
+      window.scrollTo(0, 0);
+      return;
+    }
 
     // Toolbar: chords toggle + key picker
     var toolbar = el("div", "toolbar");
