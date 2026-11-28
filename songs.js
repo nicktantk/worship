@@ -1,5 +1,110 @@
 window.SONGS = [
-  { title: "10,000 Reasons (Bless the Lord)", artist: "Matt Redman" },
+  { title: "10,000 Reasons (Bless the Lord)", artist: "Matt Redman", key: “C”, chart: `
+[Chorus]
+          C          G
+Bless the Lord, O my soul,
+D/F# Em
+O my soul,
+C             G    Dsus4 D
+Worship His holy name.
+          C        Em
+Sing like never before,
+C D  Em
+O my soul.
+     C              D        C/G  G
+I'll worship Your holy name.
+ 
+[Verse 1]
+    C         G           D       Em
+The sun comes up, it's a new day dawning;
+C            G            D     Em
+It's time to sing Your song again.
+C            G              D           Em
+Whatever may pass, and whatever lies before me,
+C2         G                Dsus4 D  G   Gsus4 G
+Let me be singing when the even- ing comes.
+ 
+[Chorus]
+           C          G
+Bless the Lord, O my soul,
+D/F# Em
+O my soul,
+C             G    Dsus4 D
+Worship His holy name.
+          C        Em
+Sing like never before,
+C D  Em
+O my soul.
+     C              D        C/G  G
+I'll worship Your holy name.
+ 
+[Verse 2]
+       C       G                D        Em
+You're rich in love, and You're slow to anger.
+      C       G               D         Em
+Your name is great, and Your heart is kind.
+    C        G                D       Em
+For all Your goodness, I will keep on singing;
+C2           G              Dsus4 D  G    Gsus4 G
+Ten thousand reasons for my heart to find.
+ 
+[Chorus]
+           C          G
+Bless the Lord, O my soul,
+D/F# Em
+O my soul,
+C             G    Dsus4 D
+Worship His holy name.
+          C        Em
+Sing like never before,
+C D  Em
+O my soul.
+     C              D        C/G  G
+I'll worship Your holy name.
+ 
+[Verse 3]
+    C       G           D            Em
+And on that day when my strength is failing,
+    C         G            D         Em
+The end draws near, and my time has come;
+C        G                   D        Em
+Still my soul will sing Your praise unending:
+C2           G                 Dsus4  D  G  Gsus4 G
+Ten thousand years and then fore - - vermore!
+ 
+[Chorus]
+           C          G
+Bless the Lord, O my soul,
+D/F# Em
+O my soul,
+C             G    Dsus4 D
+Worship His holy name.
+          C        Em
+Sing like never before,
+C D  Em
+O my soul.
+     C             D     G
+I'll worship Your holy name.
+ 
+           C          G
+Bless the Lord, O my soul,
+D/F# Em
+O my soul,
+C             G    Dsus4 D
+Worship His holy name.
+          C        Em
+Sing like never before,
+C D  Em
+O my soul.
+     C             D     G
+I'll worship Your holy name.
+ 
+[Ending]
+            C             D     Em
+Yes, I will worship Your holy name.
+           C             D     G
+Lord, I'll worship Your holy name.
+` },
   { title: "Alabaster Heart", artist: "Bethel Music, Kalley", key: "D", chart: `
 [Verse 1]
    D              Em         G
@@ -96,7 +201,77 @@ Just tell me what moves You
 Tell me what moves You
 ` },
   { title: "All Hail King Jesus", artist: "Bethel Music" },
-  { title: "All to Us", artist: "Hallal Music" },
+  { title: "All to Us", artist: "Chris Tomlin", key: “C”, chart: `
+[Verse 1]
+                C                                   G
+Precious Cornerstone, Sure Foundation
+                C                       D
+You are faithful to the end
+           C                       Em
+We are waiting on you Jesus
+          C            D    G
+We believe Youre all to us
+((Repeat))
+ 
+[Chorus]
+            D                                   C                   G
+Let the glory of Your name be the passion of the church
+            D                                   C                      G
+Let the righteousness of God be a holy flame that burns
+            D                                   Em                        C
+Let the saving love of Christ be the measure of our lives
+      G            D      G
+We believe Youre all to us
+ 
+[Interlude] C G / / C G / / D / / /
+ 
+[Verse 2]
+        C                                  G
+Only Son of God, sent from Heaven
+             C            D
+Hope and mercy at the cross
+         C                      Em
+You are everything, You’re the promise
+        C       D      G
+Jesus, You are all to us
+ 
+[Chorus]
+            D                                   C                   G
+Let the glory of Your name be the passion of the church
+            D                                   C                      G
+Let the righteousness of God be a holy flame that burns
+            D                                   Em                        C
+Let the saving love of Christ be the measure of our lives
+      G            D      G
+We believe Youre all to us
+ 
+[Interlude] C G / / C G / / D / / /
+ 
+[Bridge]
+          C   Em D
+Youre all to us
+          C   Em D
+Youre all to us
+          C   Em D
+Youre all to us
+                G
+Yes, You are
+((Repeat))
+ 
+[Interlude] G / / / / / / / / / / /
+ 
+[Verse 3]
+           C                G
+When this passing world is over
+        C        D
+We will see you face to face
+       C             Em
+And forever we will worship
+        C       D     G
+Jesus, You are all to us
+        C       D     G
+Jesus, You are all to us
+` },
   { title: "Amazing Grace (My Chains Are Gone)", artist: "Chris Tomlin", key: "D", chart: `
 [Verse 1]
  
@@ -277,7 +452,235 @@ Jesus I love You
          Am7  D
 Jesus I love You
 `},
-  { title: "Been So Good", artist: "Elevation Worship" },
+  { title: "Been So Good", artist: "Elevation Worship", key: “D”, chart: `
+[Intro]
+D F#m G A  x2
+ 
+ 
+[Verse 1]
+D               F#m
+  I call You faithful
+        G
+For the promises You’ve kept
+     A
+And every need You’ve met
+D             F#m
+  Lord I’m so grateful
+         G
+You were with me every step
+      A
+And I never will forget
+ 
+ 
+[Pre-Chorus]
+G
+When I think of how You’ve blessed me
+A                             Bm
+How Your hand has never let me go
+G             A
+Never let me go
+ 
+ 
+[Chorus]
+          G              A
+You have been so good to me
+               D/F#
+God I can’t believe how You love me
+  Bm     A               G
+What a friend You have been
+           A
+so good to me
+               D/F#
+God I can’t believe how You love me
+Bm        A              G
+What a friend You have been
+ 
+ 
+[Interlude]
+D F#m G A
+ 
+ 
+[Verse 2]
+D            F#m
+  I call you Savior
+        G
+For the blood that washed me clean
+        A
+For the wrongs that You redeemed
+D               F#m
+  I know You’re able
+    G
+My eyes don’t have to see
+          A
+One more reason to believe
+ 
+ 
+[Pre-Chorus]
+G
+When I think of how You’ve blessed me
+A                              Bm
+How Your hand has never let me go
+G             A
+Never let me go
+ 
+ 
+[Chorus]
+          G              A
+You have been so good to me
+               D/F#
+God I can’t believe how You love me
+  Bm      A            G
+What a friend You have been
+            A
+so good to me
+               D/F#
+God I can’t believe how You love me
+ Bm    A               G
+What a friend You have been
+ 
+ 
+[Turnaround]
+A  D/F# Bm A  G
+A  D/F# Bm A
+ 
+ 
+[Bridge]
+G
+  For every morning
+A
+  For every open door
+D/F#
+  I call You faithful
+Bm             A
+  I just wanna thank You Lord
+G
+  For every mountain
+A
+  For every time You brought me through
+D/F#
+  I call You faithful
+ 
+Bm             A
+  I just wanna thank You Lord
+G
+  For Your forgiveness
+A
+  For how You never turned away
+D/F#
+  I call You faithful
+Bm             A
+  I just wanna thank You Lord
+G
+  For Your salvation
+A
+  You paid the price I couldn’t pay
+D/F#
+  I call You faithful
+Bm             A
+  I just wanna thank You Lord
+ 
+ 
+[Interlude]
+         G          Bm
+Ohh Ohh Ohh    Ohh Ohh
+         D           A
+Ohh Ohh Ohh    Ohh Ohh
+         G          Bm
+Ohh Ohh Ohh    Ohh Ohh
+ D              A
+I just wanna thank You Lord
+ 
+         Em         Bm
+Ohh Ohh Ohh    Ohh Ohh
+          D        A
+Ohh Ohh  Ohh  Ohh Ohh
+         G          Bm
+Ohh Ohh Ohh    Ohh Ohh
+ D              A
+I just wanna thank You Lord
+ 
+ 
+[Chorus]
+           G             A
+You have been so good to me
+               D/F#
+God I can’t believe how You love me
+ Bm       A        D/F#    G
+What a friend You have been
+           A
+so good to me
+               D/F#
+God I can’t believe how You love me
+ Bm         A           G
+What a friend You have been
+ 
+                     A
+so good to me, so good
+              D/F#
+God I can’t believe  how You love me
+ Bm       A             G
+What a friend You have been
+Em     D    A
+so good to me
+D/F#           Bm
+God I can’t believe how You love me
+  D      A             G
+What a friend You have been
+ 
+ 
+[Interlude]
+         G          Bm
+Ohh Ohh Ohh    Ohh Ohh
+         D           A
+Ohh Ohh Ohh    Ohh Ohh
+         G          Bm
+Ohh Ohh Ohh    Ohh Ohh
+ D              A
+I just wanna thank You Lord
+ 
+         Em         Bm
+Ohh Ohh Ohh    Ohh Ohh
+          D        A
+Ohh Ohh  Ohh  Ohh Ohh
+         G          Bm
+Ohh Ohh Ohh    Ohh Ohh
+ D              A
+I just wanna thank You Lord
+ 
+ 
+[Chorus]
+          G              A
+You have been so good to me
+               D/F#
+God I can’t believe
+ 
+How You love me
+ Bm      A              G
+What a friend You have been
+           A
+so good to me
+              D/F#
+God I can’t believe
+ 
+How You love me
+  Bm     A              G
+What a friend You have been
+ 
+ 
+[Chorus]
+          G              A
+You have been so good to me
+               D/F#
+God I can’t believe how You love me
+Bm      A               G
+What a friend You have been
+           A
+so good to me
+               D/F#
+God I can’t believe how You love me
+ Bm       A              G
+What a friend You have been
+` },
   { title: "Blessed Assurance", artist: "CityAlight" },
   { title: "Blessed Be Your Name", artist: "Matt Redman", key: "G", chart: `
 [Verse 1]
@@ -395,9 +798,104 @@ Blessed be Your glorious name
   { title: "Christ Is Enough", artist: "Hillsong Worship" },
   { title: "Come Holy Spirit", artist: "Word of Life Christian Center" },
   { title: "Cornerstone", artist: "Hillsong Worship" },
-  { title: "Everlasting God", artist: "Lincoln Brewster" },
+  { title: "Everlasting God", artist: "Lincoln Brewster", key: “G”, chart: `
+[Verse]
+G                          C           G
+Strength will rise as we wait upon the Lord
+         C            G
+We will wait upon the Lord
+         C            G
+We will wait upon the Lord (x2)
+ 
+[Pre-Chorus]
+G   C     G   C    D   Em7   D
+Our God, You reign forever
+G   C     G   C      D Em7    D
+Our hope, our Strong Deliverer
+ 
+[Chorus]
+G                       C
+You are the everlasting God
+                Em7
+The everlasting God
+ 
+You do not faint
+    C     D    Em7  D
+You won't grow weary
+ 
+G C G C
+ 
+[Verse]
+G                          C           G
+Strength will rise as we wait upon the Lord
+         C            G
+We will wait upon the Lord
+         C            G
+We will wait upon the Lord
+ 
+[Pre-Chorus]
+G   C     G   C    D   Em7   D
+Our God, You reign forever
+G   C     G   C      D Em7    D
+Our hope, our Strong Deliverer
+ 
+[Chorus]
+G                       C
+You are the everlasting God
+                Em7
+The everlasting God
+ 
+You do not faint
+    C     D    Em7  D
+You won't grow weary
+ 
+[Chorus 2]
+G                          C
+You're the defender of the weak
+                     Em7
+You comfort those in need
+                   C     D   Em7  D
+You lift us up on wings like eagles
+ 
+G C G C
+ 
+[Pre-Chorus]
+G   C     G   C    D   Em7   D
+Our God, You reign forever
+G   C     G   C      D Em7    D
+Our hope, our Strong Deliverer
+ 
+[Chorus]
+G                       C
+You are the everlasting God
+                Em7
+The everlasting God
+ 
+You do not faint
+    C     D    Em7  D
+You won't grow weary
+ 
+[Chorus 2]
+G                          C
+You're the defender of the weak
+                     Em7
+You comfort those in need
+                   C     D   Em7  D
+You lift us up on wings like eagles
+ 
+G C
+ 
+[Outro]
+G
+From everlasting
+C
+to everlasting
+Em
+God you are everlasting
+C
+God you are everlasting
+` },
   { title: "Forever", artist: "Bethel Music" },
-  { title: "Forever Yours", artist: "JPCC Worship" },
   { title: "Fresh Wind", artist: "Hillsong Worship" },
   { title: "From the Inside Out", artist: "Hillsong UNITED" },
   { title: "Give Us Clean Hands", artist: "Chris Tomlin" },
@@ -419,6 +917,109 @@ Blessed be Your glorious name
   { title: "I Speak Jesus", artist: "Charity Gayle" },
   { title: "In Christ Alone", artist: "Passion" },
   { title: "Indescribable", artist: "Chris Tomlin" },
+  { title: “Inhabit”, artist: “Bethel Music”, key: “C”, chart: `
+[Verse 1]
+C
+I just wanna be a place for You to dwell
+  Fmaj7                          Gsus G
+A habitation here that hosts You well
+      C
+I'll be the sacrifice, a living offering
+   Fmaj7                            G
+So come and make Your home inside of me
+ 
+[Chorus]
+C                         Am                    Fmaj7
+Lord, Your presence is all, it's all that I want
+                Gsus           G          C
+Jesus, there's nothing worth more than You
+                 Am                F
+You're the reward, You are the prize
+         Gsus              C  Am Fmaj7
+Come inhabit  my whole life
+ 
+[Verse 2]
+C                   C/E
+I would rather be a servant in Your house
+     F                    Am            G
+Than build and rule a kingdom for myself
+      Am                     C
+I'll focus all my days to seek and see Your face
+     F               Am            G
+I'll give my life if You're what I receive
+      Dm               C              G
+'Cause I was made to burn for this one thing
+ 
+[Chorus]
+C                         Am                    Fmaj7
+Lord, Your presence is all, it's all that I want
+                Gsus           G          C
+Jesus, there's nothing worth more than You
+                 Am                F
+You're the reward, You are the prize
+         Gsus              Fmaj7  G Fmaj7
+Come inhabit  my whole life
+ 
+[Bridge]
+G     F                  Am     G
+  The one thing that I'm living for
+   F                Am        G
+Is just to know and love You, Lord
+    F                Am    G       F
+Whatever cost, Lord, all I want is You
+    F                  Am     G
+The one thing that I'm living for
+   F                Am        G
+Is just to know and love You, Lord
+    F    C           Am    G          F
+Whatever cost, Lord, all I want is You
+          Am   G
+I just want You
+    F                  Am     G
+The one thing that I'm living for
+   F                Am        G
+Is just to know and love You, Lord
+    F    C           Am    G          F
+Whatever cost, Lord, all I want is You
+           Am   G            Dm    C           Am7   G
+I just want  You, I just want   You, I just want  You
+ 
+[Chorus]
+C                         Am                   Fmaj7
+Lord, Your presence is all, it's all that I want
+                Gsus            G         C
+Jesus, there's nothing worth more than You
+                 Am                 Fmaj7
+You're the reward, You are the prize
+       Gsus         G      Dm C Am G Dm C Am G
+Come inhabit my whole life
+ 
+[Outro]
+    F         C        Am     G
+The one thing that I'm living for
+   F       C        Am        G
+Is just to know and love You, Lord
+    F    C           Am    G          F
+Whatever cost, Lord, all I want is You
+C/E            Am    G
+    I just want   You
+    F         C        Am     G
+The one thing that I'm living for
+   F       C        Am        G
+Is just to know and love You, Lord
+    F    C           Am    G          F
+Whatever cost, Lord, all I want is You
+Dm7 C            Am    G
+     I just want   You
+C                         Am7                F2
+Lord, Your presence is all, it's all that I want
+                Gsus             G        C
+Jesus, there's nothing worth more than You
+                 Am9                 Fadd2
+You're the reward,  You are the prize
+         C                Fadd2
+Come inhabit my whole life
+`},
   { title: "Jesus It Is You", artist: "Sidney Mohede" },
   { title: "Joy", artist: "Planetshakers" },
   { title: "King of Kings", artist: "Hillsong Worship" },
@@ -450,7 +1051,6 @@ Blessed be Your glorious name
   { title: "Peace Has Come", artist: "Hillsong Worship" },
   { title: "Power of Your Love", artist: "Hillsong Worship" },
   { title: "Raise a Hallelujah", artist: "Bethel Music" },
-  { title: "Reckless Love", artist: "Cory Asbury" },
   { title: "Reign Forever", artist: "BBTC" },
   { title: "Revelation Song", artist: "Passion, Kari Jobe" },
   { title: "Reward", artist: "Josh Yeoh" },
@@ -467,11 +1067,9 @@ Blessed be Your glorious name
   { title: "That's What We Came Here For", artist: "Hillsong Worship" },
   { title: "The Heart of Worship", artist: "Matt Redman" },
   { title: "The Passion", artist: "Hillsong Worship" },
-  { title: "The Potter's Hand", artist: "Hillsong Worship" },
   { title: "This I Believe (The Creed)", artist: "Hillsong Worship" },
   { title: "This Is Amazing Grace", artist: "Phil Wickham" },
   { title: "This Is Our Time", artist: "Planetshakers" },
-  { title: "Throne Room", artist: "Awaken Generation" },
   { title: "Turn Your Eyes", artist: "Sovereign Grace Music" },
   { title: "Unbroken Praise", artist: "Matt Redman" },
   { title: "Way Maker", artist: "Leeland" },
@@ -483,3 +1081,4 @@ Blessed be Your glorious name
   { title: "Worthy Is the Lamb", artist: "Hillsong Worship" },
   { title: "Yet Not I but Through Christ in Me", artist: "CityAlight" }
 ];
+
