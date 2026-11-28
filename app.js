@@ -60,22 +60,76 @@
     return chords > 0;
   }
 
-  // Put each chord from the chord line into the lyric line at the same column.
-  function mergeChordLine(chordLine, lyricLine) {
+  function chordPlacements(chordLine) {
     var placements = [];
     var re = /\S+/g, m;
     while ((m = re.exec(chordLine)) !== null) {
-      var tok = m[0].replace(/^\(|\)$/g, "");
-      if (CHORD_TOKEN.test(m[0])) placements.push({ col: m.index, chord: tok });
+      if (CHORD_TOKEN.test(m[0])) {
+        placements.push({ col: m.index, chord: m[0].replace(/^\(|\)$/g, "") });
+      }
     }
-    var text = lyricLine;
-    var last = placements.length ? placements[placements.length - 1].col : 0;
-    while (text.length < last) text += " ";
+    return placements;
+  }
+
+  // Put each chord from the chord line into the lyric line at the same column.
+  // When `fit` is true (chart copied from a website whose chord lines are
+  // spaced wider than the lyrics), each line's chords are squeezed to fit the
+  // lyric and snapped to the start of the nearest word.
+  function mergeChordLine(chordLine, lyricLine, fit) {
+    var placements = chordPlacements(chordLine);
+    if (!placements.length) return lyricLine;
+    var text = lyricLine.replace(/\s+$/, "");
+    var lastCol = placements[placements.length - 1].col;
+
+    if (fit && text.length > 1 && lastCol > 0) {
+      var scale = Math.min(1, (text.length - 1) / lastCol);
+      var wordStarts = [];
+      var w = /\S+/g, wm;
+      while ((wm = w.exec(text)) !== null) wordStarts.push(wm.index);
+      if (placements.length <= wordStarts.length) {
+        var prev = -1;
+        placements.forEach(function (p, idx) {
+          var target = Math.round(p.col * scale);
+          var remaining = placements.length - idx - 1;
+          var best = null;
+          wordStarts.forEach(function (ws, wi) {
+            if (ws <= prev || wordStarts.length - wi - 1 < remaining) return;
+            if (best === null || Math.abs(ws - target) < Math.abs(best - target)) best = ws;
+          });
+          p.col = best !== null ? best : prev + 1;
+          prev = p.col;
+        });
+      }
+    }
+
+    lastCol = placements[placements.length - 1].col;
+    while (text.length < lastCol) text += " ";
     for (var i = placements.length - 1; i >= 0; i--) {
       var p = placements[i];
       text = text.slice(0, p.col) + "[" + p.chord + "]" + text.slice(p.col);
     }
     return text;
+  }
+
+  // Detect charts whose chord lines are systematically wider than the lyrics
+  // (true = fit each line; false = leave chords exactly as typed).
+  function needsFitting(lines) {
+    var pairs = 0, ratios = [];
+    for (var i = 0; i < lines.length - 1; i++) {
+      var next = lines[i + 1];
+      if (isChordLine(lines[i]) && next.trim() && !isChordLine(next) &&
+          !SECTION_HEADER.test(next) && !/^\s*\{/.test(next)) {
+        var pl = chordPlacements(lines[i]);
+        var len = next.replace(/\s+$/, "").length;
+        // Only lines with at most one chord per word say anything about spacing.
+        if (pl.length && pl.length <= next.trim().split(/\s+/).length) {
+          pairs++;
+          var last = pl[pl.length - 1].col;
+          if (last > len * 1.1 + 1) ratios.push((len - 1) / last);
+        }
+      }
+    }
+    return pairs >= 3 && ratios.length / pairs >= 0.3;
   }
 
   function chordsOnlyLine(chordLine) {
@@ -89,6 +143,7 @@
     var lines = src.replace(/\t/g, "    ").split(/\r?\n/);
     var out = [];
     var open = null; // "verse" | "chorus" | "bridge"
+    var fit = needsFitting(lines.map(function (l) { return l.replace(/\s+$/, ""); }));
 
     function close() {
       if (open) out.push("{end_of_" + open + "}");
@@ -98,6 +153,18 @@
     for (var i = 0; i < lines.length; i++) {
       var line = lines[i].replace(/\s+$/, "");
       var header = line.match(SECTION_HEADER);
+
+      // "[Interlude] C G / / D" or "Instrumental: Em C G D"
+      var inline = !header && line.match(/^\s*(?:\[([^\]]+)\]|([A-Za-z][A-Za-z -]*\d*)\s*:)\s*(.+)$/);
+      if (inline) {
+        var lbl = (inline[1] || inline[2]).trim();
+        var rest = inline[3];
+        if (SECTION_HEADER.test(lbl) && isChordLine(rest)) {
+          lines.splice(i + 1, 0, rest);
+          line = lbl;
+          header = line.match(SECTION_HEADER);
+        }
+      }
 
       if (/^\s*\{/.test(line)) {
         if (/\{\s*(start_of|so[cvb]\b)/i.test(line)) close();
@@ -115,7 +182,7 @@
         var nextIsLyric = next.trim() !== "" && !isChordLine(next) &&
           !SECTION_HEADER.test(next) && !/^\s*\{/.test(next);
         if (nextIsLyric) {
-          out.push(mergeChordLine(line, next));
+          out.push(mergeChordLine(line, next, fit));
           i++;
         } else {
           out.push(chordsOnlyLine(line));
