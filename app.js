@@ -1,0 +1,277 @@
+(function () {
+  "use strict";
+
+  // ---------- Music theory ----------
+
+  // Keys the team plays in.
+  var KEYS = ["C", "D", "E", "G"];
+
+  var NOTE_VALUE = {
+    "C": 0, "B#": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3,
+    "E": 4, "Fb": 4, "F": 5, "E#": 5, "F#": 6, "Gb": 6, "G": 7,
+    "G#": 8, "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11, "Cb": 11
+  };
+
+  // How to spell each of the 12 semitones above the tonic in each key.
+  // Spelling by scale degree keeps borrowed chords natural
+  // (e.g. the flat-seven chord in C is Bb, not A#).
+  var SPELLING = {
+    C: ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"],
+    D: ["D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B", "C", "C#"],
+    E: ["E", "F", "F#", "G", "G#", "A", "A#", "B", "C", "C#", "D", "D#"],
+    G: ["G", "Ab", "A", "Bb", "B", "C", "C#", "D", "Eb", "E", "F", "F#"]
+  };
+
+  // Transpose one chord symbol, e.g. "F#m7/C#". Root and bass note move;
+  // the chord quality (m, 7, sus4, add9 ...) is left untouched.
+  function transposeChord(chord, fromKey, toKey) {
+    var from = NOTE_VALUE[fromKey];
+    if (from === undefined || !SPELLING[toKey] || fromKey === toKey) return chord;
+    return chord.replace(/(^|\/)([A-G][#b]?)/g, function (m, prefix, note) {
+      var value = NOTE_VALUE[note];
+      if (value === undefined) return m;
+      var interval = (value - from + 12) % 12;
+      return prefix + SPELLING[toKey][interval];
+    });
+  }
+
+  // ---------- ChordPro parsing ----------
+
+  // Returns { title, artist, key, sections: [{ type, label, lines }] }
+  // where each line is { kind: "lyric", segments: [{chord, text}] }
+  // or { kind: "note", text }.
+  function parseChordPro(src) {
+    var song = { title: "", artist: "", key: "", sections: [] };
+    var current = null;
+
+    function openSection(type, label) {
+      current = { type: type, label: label || "", lines: [] };
+      song.sections.push(current);
+    }
+    function ensureSection() {
+      if (!current) openSection("plain", "");
+    }
+
+    src.split(/\r?\n/).forEach(function (raw) {
+      var line = raw.replace(/\s+$/, "");
+      var directive = line.match(/^\s*\{\s*([^:}]+?)\s*(?::\s*(.*?))?\s*\}\s*$/);
+
+      if (directive) {
+        var name = directive[1].toLowerCase();
+        var value = directive[2] || "";
+        switch (name) {
+          case "title": case "t": song.title = value; break;
+          case "artist": case "subtitle": case "st": song.artist = value; break;
+          case "key": song.key = value; break;
+          case "start_of_verse": case "sov": openSection("verse", value || "Verse"); break;
+          case "start_of_chorus": case "soc": openSection("chorus", value || "Chorus"); break;
+          case "start_of_bridge": case "sob": openSection("bridge", value || "Bridge"); break;
+          case "end_of_verse": case "eov":
+          case "end_of_chorus": case "eoc":
+          case "end_of_bridge": case "eob":
+            current = null; break;
+          case "comment": case "c":
+            ensureSection();
+            current.lines.push({ kind: "note", text: value });
+            break;
+          default: break; // ignore unknown directives
+        }
+        return;
+      }
+
+      if (line.trim() === "") {
+        // A blank line outside a section ends the loose block.
+        if (current && current.type === "plain") current = null;
+        return;
+      }
+
+      ensureSection();
+      current.lines.push({ kind: "lyric", segments: parseLine(line) });
+    });
+
+    song.sections = song.sections.filter(function (s) { return s.lines.length; });
+    return song;
+  }
+
+  // "[D]Son of [Em]God" -> [{chord:"D",text:"Son of "},{chord:"Em",text:"God"}]
+  function parseLine(line) {
+    var segments = [];
+    var re = /\[([^\]]*)\]/g;
+    var last = 0, chord = "", m;
+    while ((m = re.exec(line)) !== null) {
+      var text = line.slice(last, m.index);
+      if (text || chord) segments.push({ chord: chord, text: text });
+      chord = m[1].trim();
+      last = re.lastIndex;
+    }
+    segments.push({ chord: chord, text: line.slice(last) });
+    return segments;
+  }
+
+  // ---------- Preferences ----------
+
+  function loadPref(name, fallback) {
+    try {
+      var v = localStorage.getItem("worship:" + name);
+      return v === null ? fallback : JSON.parse(v);
+    } catch (e) { return fallback; }
+  }
+  function savePref(name, value) {
+    try { localStorage.setItem("worship:" + name, JSON.stringify(value)); } catch (e) {}
+  }
+
+  // ---------- Rendering ----------
+
+  var state = {
+    showChords: loadPref("showChords", false),
+    keyBySong: {} // chosen key for this visit, per song
+  };
+
+  var songs = (window.SONGS || []).map(function (s) {
+    var parsed = parseChordPro(s.chordpro);
+    parsed.id = s.id;
+    return parsed;
+  });
+
+  var app = document.getElementById("app");
+  var titleEl = document.getElementById("page-title");
+  var backEl = document.getElementById("back");
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderList() {
+    titleEl.textContent = "Worship Songs";
+    backEl.hidden = true;
+    document.title = "Worship Songs";
+    app.innerHTML = "";
+
+    if (!songs.length) {
+      app.appendChild(el("p", "empty", "No songs yet."));
+      return;
+    }
+
+    var list = el("ul", "song-list");
+    songs
+      .slice()
+      .sort(function (a, b) { return a.title.localeCompare(b.title); })
+      .forEach(function (song) {
+        var li = el("li");
+        var a = el("a");
+        a.href = "#/song/" + encodeURIComponent(song.id);
+        var info = el("div");
+        info.appendChild(el("div", "song-title", song.title));
+        if (song.artist) info.appendChild(el("div", "song-artist", song.artist));
+        a.appendChild(info);
+        if (song.key) a.appendChild(el("span", "key-badge", song.key));
+        li.appendChild(a);
+        list.appendChild(li);
+      });
+    app.appendChild(list);
+  }
+
+  function renderSong(song) {
+    titleEl.textContent = song.title;
+    backEl.hidden = false;
+    document.title = song.title + " · Worship Songs";
+    app.innerHTML = "";
+
+    var originalKey = song.key;
+    var targetKey = state.keyBySong[song.id] || originalKey;
+
+    if (song.artist) app.appendChild(el("p", "song-meta", song.artist));
+
+    // Toolbar: chords toggle + key picker
+    var toolbar = el("div", "toolbar");
+
+    var toggle = el("label", "toggle");
+    var checkbox = el("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = state.showChords;
+    checkbox.addEventListener("change", function () {
+      state.showChords = checkbox.checked;
+      savePref("showChords", state.showChords);
+      renderSong(song);
+    });
+    toggle.appendChild(checkbox);
+    toggle.appendChild(el("span", "switch"));
+    toggle.appendChild(el("span", "", "Chords"));
+    toolbar.appendChild(toggle);
+
+    if (state.showChords && NOTE_VALUE[originalKey] !== undefined) {
+      var keys = el("div", "keys");
+      keys.appendChild(el("span", "keys-label", "Key"));
+      KEYS.forEach(function (k) {
+        var btn = el("button", k === targetKey ? "active" : "");
+        btn.type = "button";
+        btn.textContent = k;
+        if (k === originalKey) {
+          btn.appendChild(el("span", "orig", " orig"));
+          btn.title = "Original key";
+        }
+        btn.addEventListener("click", function () {
+          state.keyBySong[song.id] = k;
+          renderSong(song);
+        });
+        keys.appendChild(btn);
+      });
+      toolbar.appendChild(keys);
+    }
+    app.appendChild(toolbar);
+
+    // Song body
+    song.sections.forEach(function (section) {
+      var sec = el("div", "section " + section.type);
+      if (section.label) sec.appendChild(el("h2", "section-label", section.label));
+
+      section.lines.forEach(function (line) {
+        if (line.kind === "note") {
+          sec.appendChild(el("p", "note", line.text));
+          return;
+        }
+
+        var hasChords = line.segments.some(function (s) { return s.chord; });
+
+        if (state.showChords && hasChords) {
+          var row = el("div", "line chorded");
+          line.segments.forEach(function (seg) {
+            var s = el("span", "seg");
+            s.appendChild(el("span", "chord",
+              seg.chord ? transposeChord(seg.chord, originalKey, targetKey) : " "));
+            s.appendChild(el("span", "lyric", seg.text || " "));
+            row.appendChild(s);
+          });
+          sec.appendChild(row);
+        } else {
+          var text = line.segments.map(function (s) { return s.text; }).join("")
+            .replace(/\s{2,}/g, " ").trim();
+          if (text) sec.appendChild(el("div", "line", text)); // skip chord-only lines
+        }
+      });
+
+      app.appendChild(sec);
+    });
+
+    window.scrollTo(0, 0);
+  }
+
+  function route() {
+    var match = location.hash.match(/^#\/song\/(.+)$/);
+    if (match) {
+      var id = decodeURIComponent(match[1]);
+      var song = songs.filter(function (s) { return s.id === id; })[0];
+      if (song) return renderSong(song);
+    }
+    renderList();
+  }
+
+  window.addEventListener("hashchange", route);
+  route();
+
+  // Exposed for testing in the browser console.
+  window.WorshipApp = { transposeChord: transposeChord, parseChordPro: parseChordPro };
+})();
