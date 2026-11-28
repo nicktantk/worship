@@ -35,6 +35,7 @@ window.SONGS = [
   { title: "All to Us", artist: "Hallal Music" },
   { title: "Amazing Grace (My Chains Are Gone)", artist: "Chris Tomlin", key: "D", chart: `
 [Verse 1]
+ 
  D      D/F#       G         D
 Amazing grace how sweet the sound
      D                  A
@@ -43,8 +44,10 @@ That saved a wretch like me
 I once was lost, but now I'm found
     D         A    D
 Was blind but now I see
-
+ 
+ 
 [Verse 2]
+ 
     D            D/F#      G        D
 ’Twas grace that taught my heart to fear,
      D              A
@@ -53,11 +56,22 @@ And grace my fears relieved;
 How precious did that grace appear,
     D      A       D
 The hour I first believed!
-
+ 
+ 
 [Chorus]
-{comment: Paste the chorus here (chords on the line above the words)}
-
+ 
+              G                   D/F#
+My chains are gone, I've been set free.
+        G                      D/F#
+My God, My Savior has ransomed me.
+           G              D/F#
+And like a flood his mercy reigns.
+         Em   A        D/F#
+Unending love, amazing grace
+ 
+ 
 [Verse 3]
+ 
     D        D/F#      G      D
 The Lord has promised good to me,
      D              A
@@ -66,11 +80,31 @@ His word my hope secures;
 He will my shield and portion be,
    D       A       D
 As long as life endures.
-
+ 
+ 
 [Chorus]
-{comment: Paste the chorus here (chords on the line above the words)}
-
+ 
+              G                   D/F#
+My chains are gone, I've been set free.
+        G                      D/F#
+My God, My Savior has ransomed me.
+           G              D/F#
+And like a flood his mercy reigns.
+         Em   A        D/F#
+Unending love, amazing grace
+ 
+              G                   D/F#
+My chains are gone, I've been set free.
+        G                      D/F#
+My God, My Savior has ransomed me.
+           G              D/F#
+And like a flood his mercy reigns.
+         Em   A        D/F#
+Unending love, amazing grace
+ 
+ 
 [Verse 4]
+ 
      D          D/F#    G           D
 The earth shall soon dissolve like snow,
     D               A
@@ -81,6 +115,8 @@ But God, who called me here below,
 Will be forever mine.
        D    A     D
 (Will be forever mine)
+     D      A    D
+(You are forever mine)
 ` },
   { title: "At the Cross (Love Ran Red)", artist: "Chris Tomlin" },
   { title: "Battle Belongs", artist: "Phil Wickham" },
