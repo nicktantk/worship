@@ -33,7 +33,55 @@ window.SONGS = [
   { title: "Alabaster Heart", artist: "Bethel Music, Kalley" },
   { title: "All Hail King Jesus", artist: "Bethel Music" },
   { title: "All to Us", artist: "Hallal Music" },
-  { title: "Amazing Grace (My Chains Are Gone)", artist: "Chris Tomlin" },
+  { title: "Amazing Grace (My Chains Are Gone)", artist: "Chris Tomlin", key: "D", chart: `
+[Verse 1]
+ D      D/F#       G         D
+Amazing grace how sweet the sound
+     D                  A
+That saved a wretch like me
+  D        D/F#      G       D
+I once was lost, but now I'm found
+    D         A    D
+Was blind but now I see
+
+[Verse 2]
+    D            D/F#      G        D
+’Twas grace that taught my heart to fear,
+     D              A
+And grace my fears relieved;
+  D          D/F#     G        D
+How precious did that grace appear,
+    D      A       D
+The hour I first believed!
+
+[Chorus]
+{comment: Paste the chorus here (chords on the line above the words)}
+
+[Verse 3]
+    D        D/F#      G      D
+The Lord has promised good to me,
+     D              A
+His word my hope secures;
+  D        D/F#       G        D
+He will my shield and portion be,
+   D       A       D
+As long as life endures.
+
+[Chorus]
+{comment: Paste the chorus here (chords on the line above the words)}
+
+[Verse 4]
+     D          D/F#    G           D
+The earth shall soon dissolve like snow,
+    D               A
+The sun forbear to shine;
+  D          D/F#      G       D
+But God, who called me here below,
+     D     A     D
+Will be forever mine.
+       D    A     D
+(Will be forever mine)
+` },
   { title: "At the Cross (Love Ran Red)", artist: "Chris Tomlin" },
   { title: "Battle Belongs", artist: "Phil Wickham" },
   { title: "Beautiful Saviour", artist: "Planetshakers" },
