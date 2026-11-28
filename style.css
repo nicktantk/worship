@@ -150,3 +150,13 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
 .note { font-style: italic; color: #888; font-size: 0.95rem; margin: 0 0 10px; }
 
 .empty { color: #888; text-align: center; padding: 40px 0; }
+
+.error-box {
+  padding: 16px;
+  border: 1px solid #e3b4ae;
+  border-radius: 10px;
+  background: #fdf1ef;
+  color: #7a2a20;
+}
+.error-box p { margin: 8px 0 0; font-size: 0.95rem; }
+.error-detail { font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; }

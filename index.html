@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Worship Songs</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header class="topbar">
@@ -24,7 +24,24 @@
         s.onload = next;
         document.body.appendChild(s);
       }
-      load("songs.js", function () { load("app.js"); });
+      var songsError = "";
+      window.addEventListener("error", function (e) {
+        if (e.filename && e.filename.indexOf("songs.js") !== -1) {
+          songsError = e.message + " (songs.js line " + e.lineno + ")";
+        }
+      });
+      load("songs.js", function () {
+        if (!window.SONGS) {
+          document.getElementById("app").innerHTML =
+            '<div class="error-box"><strong>The song list has a typing mistake, so it can\'t load.</strong>' +
+            '<p>Common causes: curly quotes \u201C \u201D instead of straight quotes " around a title, artist or key; ' +
+            'a missing comma between songs; or a missing ` at the start or end of a chart.</p>' +
+            '<p class="error-detail"></p></div>';
+          document.querySelector(".error-detail").textContent = songsError;
+          return;
+        }
+        load("app.js");
+      });
     })();
   </script>
 </body>

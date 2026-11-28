@@ -1,5 +1,5 @@
 window.SONGS = [
-  { title: "10,000 Reasons (Bless the Lord)", artist: "Matt Redman", key: “C”, chart: `
+  { title: "10,000 Reasons (Bless the Lord)", artist: "Matt Redman", key: "C", chart: `
 [Chorus]
           C          G
 Bless the Lord, O my soul,
@@ -201,7 +201,7 @@ Just tell me what moves You
 Tell me what moves You
 ` },
   { title: "All Hail King Jesus", artist: "Bethel Music" },
-  { title: "All to Us", artist: "Chris Tomlin", key: “C”, chart: `
+  { title: "All to Us", artist: "Chris Tomlin", key: "C", chart: `
 [Verse 1]
                 C                                   G
 Precious Cornerstone, Sure Foundation
@@ -452,7 +452,7 @@ Jesus I love You
          Am7  D
 Jesus I love You
 `},
-  { title: "Been So Good", artist: "Elevation Worship", key: “D”, chart: `
+  { title: "Been So Good", artist: "Elevation Worship", key: "D", chart: `
 [Intro]
 D F#m G A  x2
  
@@ -798,7 +798,7 @@ Blessed be Your glorious name
   { title: "Christ Is Enough", artist: "Hillsong Worship" },
   { title: "Come Holy Spirit", artist: "Word of Life Christian Center" },
   { title: "Cornerstone", artist: "Hillsong Worship" },
-  { title: "Everlasting God", artist: "Lincoln Brewster", key: “G”, chart: `
+  { title: "Everlasting God", artist: "Lincoln Brewster", key: "G", chart: `
 [Verse]
 G                          C           G
 Strength will rise as we wait upon the Lord
@@ -917,7 +917,7 @@ God you are everlasting
   { title: "I Speak Jesus", artist: "Charity Gayle" },
   { title: "In Christ Alone", artist: "Passion" },
   { title: "Indescribable", artist: "Chris Tomlin" },
-  { title: “Inhabit”, artist: “Bethel Music”, key: “C”, chart: `
+  { title: "Inhabit", artist: "Bethel Music", key: "C", chart: `
 [Verse 1]
 C
 I just wanna be a place for You to dwell
