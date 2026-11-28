@@ -18,43 +18,35 @@ To try it on your computer first, just double-click `index.html`.
 
 ## Adding or editing songs
 
-All songs live in `songs.js`. Songs without a chart yet are one-liners:
+All songs live in `songs.js`. A song without a chart is one line:
 
 ```js
 { title: "Way Maker", artist: "Leeland" },
 ```
 
-They show in the list as "No chart yet". To fill one in, replace that line with a full entry like this:
+To add its chart, add a `key` and a `chart`, typing the chart the normal way, with chords on the line above the words:
 
 ```js
-{
-  // id is optional; it is made from the title automatically
-  chordpro: `
-{title: My New Song}
-{artist: Songwriter Name}
-{key: G}
+{ title: "Song Name", artist: "Artist", key: "G", chart: `
+[Verse 1]
+G              C
+First line of words here
+Em             D
+Second line of words here
 
-{start_of_verse: Verse 1}
-[G]First line of the [C]verse
-[Em]Second line [D]here
-{end_of_verse}
-
-{start_of_chorus}
-[C]Chorus line [G]goes here
-{end_of_chorus}
-`
-},
+[Chorus]
+C         G
+Chorus words here
+` },
 ```
 
-Rules:
+- Line each chord up above the syllable it lands on. Use spaces, not tabs.
+- Section names like `[Verse 1]`, `[Chorus]`, `Bridge:` become labels.
+- `key` is the key the chords are typed in. The app transposes from it to C, D, E or G.
+- Don't use the backtick character (`` ` ``) inside a chart.
+- Inline chords (`[G]First line of [C]words`) also work if you prefer that style.
 
-- Put each chord in `[square brackets]` immediately **before** the syllable it lands on.
-- `{key: ...}` must be the key the chords are written in. Transposition is calculated from it.
-- Sections: `{start_of_verse: Label}` / `{end_of_verse}`, `{start_of_chorus}` / `{end_of_chorus}`, `{start_of_bridge}` / `{end_of_bridge}`.
-- `{comment: ...}` shows a small italic note.
-- Slash chords (`D/F#`) and extensions (`Asus4`, `Em7`, `Cadd9`) transpose correctly.
-
-After editing `songs.js` on GitHub, commit the change and the site updates within a minute or two.
+On GitHub, open `songs.js`, click the pencil icon to edit, make your changes, then **Commit changes**. The site updates within a minute or two.
 
 ## Song licensing
 

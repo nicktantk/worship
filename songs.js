@@ -1,16 +1,29 @@
 // Song library.
 //
-// Two kinds of entries:
+// Songs without a chart are one-liners:
 //
-// 1. A full song: has a `chordpro` chart (chords in [brackets] right before
-//    the syllable they land on). See README.md for the format.
+//   { title: "Way Maker", artist: "Leeland" },
 //
-// 2. A placeholder: just `title` and `artist`. It shows in the list as
-//    "No chart yet". To fill it in, add a `chordpro: \`...\`` field with the
-//    chart from your church's licensed copy (e.g. CCLI SongSelect).
+// To add the chart, give it a key and type the chart between backticks,
+// with the chords on the line above the words, the way charts normally look:
 //
-// The `id` (used in the link) is made from the title automatically,
-// unless you set one yourself.
+//   { title: "Song Name", artist: "Artist", key: "G", chart: `
+//   [Verse 1]
+//   G              C
+//   First line of words here
+//   Em             D
+//   Second line of words here
+//
+//   [Chorus]
+//   C         G
+//   Chorus words here
+//   ` },
+//
+// Tips:
+// - Line each chord up above the syllable it lands on (spaces, not tabs, are safest).
+// - Section names in [brackets] or ending in ":" become labels (Verse, Chorus, Bridge...).
+// - "key" must be the key the chords are typed in, so the key buttons work.
+// - Don't use the ` (backtick) character inside a chart.
 
 window.SONGS = [
 

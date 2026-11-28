@@ -35,6 +35,99 @@
     });
   }
 
+  // ---------- Plain chart -> ChordPro ----------
+  //
+  // Lets charts be typed the usual way, chords on the line above the lyrics:
+  //
+  //   [Verse 1]
+  //   G          C         D
+  //   Words of the song go here
+  //
+  // Inline [G]bracket chords and {directives} still work as well.
+
+  var CHORD_TOKEN = /^\(?[A-G][#b]?(?:maj|min|m|M|dim|aug|sus|add|°|\+)?\d*(?:(?:sus|add|maj|b|#)\d+)*(?:sus)?(?:\/[A-G][#b]?)?\)?$/;
+  var FILLER_TOKEN = /^(?:\||\/|-|–|x\d+|\(x\d+\)|\.+|N\.?C\.?)$/i;
+  var SECTION_HEADER = /^\s*[\[(]?\s*((?:pre[- ]?)?chorus|verse|bridge|intro|outro|tag|interlude|instrumental|ending|refrain|turnaround|vamp)\b([^\])]*)[\])]?\s*:?\s*$/i;
+
+  function isChordLine(line) {
+    var tokens = line.trim().split(/\s+/);
+    if (!tokens[0]) return false;
+    var chords = 0;
+    for (var i = 0; i < tokens.length; i++) {
+      if (CHORD_TOKEN.test(tokens[i])) chords++;
+      else if (!FILLER_TOKEN.test(tokens[i])) return false;
+    }
+    return chords > 0;
+  }
+
+  // Put each chord from the chord line into the lyric line at the same column.
+  function mergeChordLine(chordLine, lyricLine) {
+    var placements = [];
+    var re = /\S+/g, m;
+    while ((m = re.exec(chordLine)) !== null) {
+      var tok = m[0].replace(/^\(|\)$/g, "");
+      if (CHORD_TOKEN.test(m[0])) placements.push({ col: m.index, chord: tok });
+    }
+    var text = lyricLine;
+    var last = placements.length ? placements[placements.length - 1].col : 0;
+    while (text.length < last) text += " ";
+    for (var i = placements.length - 1; i >= 0; i--) {
+      var p = placements[i];
+      text = text.slice(0, p.col) + "[" + p.chord + "]" + text.slice(p.col);
+    }
+    return text;
+  }
+
+  function chordsOnlyLine(chordLine) {
+    return chordLine.trim().split(/\s+/)
+      .filter(function (t) { return CHORD_TOKEN.test(t); })
+      .map(function (t) { return "[" + t.replace(/^\(|\)$/g, "") + "] "; })
+      .join("");
+  }
+
+  function normalizeChart(src) {
+    var lines = src.replace(/\t/g, "    ").split(/\r?\n/);
+    var out = [];
+    var open = null; // "verse" | "chorus" | "bridge"
+
+    function close() {
+      if (open) out.push("{end_of_" + open + "}");
+      open = null;
+    }
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].replace(/\s+$/, "");
+      var header = line.match(SECTION_HEADER);
+
+      if (/^\s*\{/.test(line)) {
+        if (/\{\s*(start_of|so[cvb]\b)/i.test(line)) close();
+        if (/\{\s*(end_of|eo[cvb]\b)/i.test(line)) { open = null; }
+        out.push(line);
+      } else if (header) {
+        close();
+        var word = header[1].toLowerCase();
+        var label = (header[1] + header[2]).replace(/:\s*$/, "").trim().replace(/\s+/g, " ");
+        label = label.charAt(0).toUpperCase() + label.slice(1);
+        open = /^chorus$|^refrain$/.test(word) ? "chorus" : word === "bridge" ? "bridge" : "verse";
+        out.push("{start_of_" + open + ": " + label + "}");
+      } else if (isChordLine(line)) {
+        var next = lines[i + 1] !== undefined ? lines[i + 1].replace(/\s+$/, "") : "";
+        var nextIsLyric = next.trim() !== "" && !isChordLine(next) &&
+          !SECTION_HEADER.test(next) && !/^\s*\{/.test(next);
+        if (nextIsLyric) {
+          out.push(mergeChordLine(line, next));
+          i++;
+        } else {
+          out.push(chordsOnlyLine(line));
+        }
+      } else {
+        out.push(line);
+      }
+    }
+    close();
+    return out.join("\n");
+  }
+
   // ---------- ChordPro parsing ----------
 
   // Returns { title, artist, key, sections: [{ type, label, lines }] }
@@ -134,8 +227,9 @@
   }
 
   var songs = (window.SONGS || []).map(function (s) {
-    var parsed = s.chordpro
-      ? parseChordPro(s.chordpro)
+    var chart = s.chart || s.chordpro;
+    var parsed = chart
+      ? parseChordPro(normalizeChart(chart))
       : { title: "", artist: "", key: "", sections: [] };
     parsed.title = parsed.title || s.title || "Untitled";
     parsed.artist = parsed.artist || s.artist || "";
@@ -326,5 +420,9 @@
   route();
 
   // Exposed for testing in the browser console.
-  window.WorshipApp = { transposeChord: transposeChord, parseChordPro: parseChordPro };
+  window.WorshipApp = {
+    transposeChord: transposeChord,
+    parseChordPro: parseChordPro,
+    normalizeChart: normalizeChart
+  };
 })();
