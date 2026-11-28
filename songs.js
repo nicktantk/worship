@@ -1,34 +1,4 @@
-// Song library.
-//
-// Songs without a chart are one-liners:
-//
-//   { title: "Way Maker", artist: "Leeland" },
-//
-// To add the chart, give it a key and type the chart between backticks,
-// with the chords on the line above the words, the way charts normally look:
-//
-//   { title: "Song Name", artist: "Artist", key: "G", chart: `
-//   [Verse 1]
-//   G              C
-//   First line of words here
-//   Em             D
-//   Second line of words here
-//
-//   [Chorus]
-//   C         G
-//   Chorus words here
-//   ` },
-//
-// Tips:
-// - Line each chord up above the syllable it lands on (spaces, not tabs, are safest).
-// - Section names in [brackets] or ending in ":" become labels (Verse, Chorus, Bridge...).
-// - "key" must be the key the chords are typed in, so the key buttons work.
-// - Don't use the ` (backtick) character inside a chart.
-
 window.SONGS = [
-
-  // ---------- Placeholders: paste licensed charts in ----------
-
   { title: "10,000 Reasons (Bless the Lord)", artist: "Matt Redman" },
   { title: "Alabaster Heart", artist: "Bethel Music, Kalley", key: "D", chart: `
 [Verse 1]
@@ -214,7 +184,99 @@ Will be forever mine.
 ` },
   { title: "At the Cross (Love Ran Red)", artist: "Chris Tomlin" },
   { title: "Battle Belongs", artist: "Phil Wickham" },
-  { title: "Beautiful Saviour", artist: "Planetshakers" },
+  { title: "Beautiful Saviour", artist: "Planetshakers", key: "G", chart: `
+[Verse]
+
+G    D/F#        Em7
+Jesus, beautiful Saviour
+D          C   G/B
+God of all Majesty
+      Am7
+Risen King
+         G
+Lamb of God
+D/F#       Em7
+Holy and righteous
+D         C
+Blessed redeemer
+G/B            Am7
+Bright morning star
+ 
+ 
+[Pre-Chorus]
+ 
+         D       G         C
+All the Heavens shout Your praise
+         D     G       C   G/B   Dsus D
+All creation bows to worship You
+ 
+ 
+[Chorus]
+ 
+     G       D/F#      Em7
+How wonderful, how beautiful
+D           C     G/B    Am7  Em7   D
+Name above every name, exalted high
+     G       D/F#      Em7
+How wonderful, how beautiful
+D           C    Am7        C  Em7  D     Gsus  G  Gsus  G
+Jesus Your name, name above every name Jesus
+ 
+ 
+[Verse]
+ 
+G    D/F#        Em7
+Jesus, beautiful Saviour
+D          C   G/B
+God of all Majesty
+      Am7
+Risen King
+         G
+Lamb of God
+D/F#       Em7
+Holy and righteous
+D         C
+Blessed redeemer
+G/B            Am7
+Bright morning star
+ 
+ 
+[Pre-Chorus]
+ 
+         D       G         C
+All the Heavens shout Your praise
+         D     G       C    G/B   Dsus D
+All creation bows to worship You
+ 
+ 
+[Chorus]
+ 
+     G       D/F#      Em7
+How wonderful, how beautiful
+D           C     G/B    Am7  Em7   D
+Name above every name, exalted high
+     G       D/F#      Em7
+How wonderful, how beautiful
+D           C    Am7        C  Em7  D     Gsus  G  Gsus  G
+Jesus Your name, name above every name Jesus
+ 
+ 
+[Bridge]
+ 
+G           D/F#  Em7
+I will sing forever
+D        C
+Jesus I love You
+         Am7  D
+Jesus I love You
+ 
+G           D/F#  Em7
+I will sing forever
+D        C
+Jesus I love You
+         Am7  D
+Jesus I love You
+`},
   { title: "Been So Good", artist: "Elevation Worship" },
   { title: "Blessed Assurance", artist: "CityAlight" },
   { title: "Blessed Be Your Name", artist: "Matt Redman" },
