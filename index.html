@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Worship Songs</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <header class="topbar">
@@ -14,7 +14,18 @@
 
   <main id="app"></main>
 
-  <script src="songs.js"></script>
-  <script src="app.js"></script>
+  <script>
+    // Always load the newest song list and app code (skip the browser's saved copy).
+    (function () {
+      var v = Date.now();
+      function load(src, next) {
+        var s = document.createElement("script");
+        s.src = src + "?v=" + v;
+        s.onload = next;
+        document.body.appendChild(s);
+      }
+      load("songs.js", function () { load("app.js"); });
+    })();
+  </script>
 </body>
 </html>
