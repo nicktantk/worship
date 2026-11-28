@@ -1,5 +1,5 @@
 window.SONGS = [
-  { title: "10,000 Reasons (Bless the Lord)", artist: "Matt Redman", key: "C", chart: `
+  { title: "10,000 Reasons (Bless the Lord)", artist: "Matt Redman", key: "G", chart: `
 [Chorus]
           C          G
 Bless the Lord, O my soul,
