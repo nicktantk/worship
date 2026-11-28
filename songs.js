@@ -30,7 +30,101 @@ window.SONGS = [
   // ---------- Placeholders: paste licensed charts in ----------
 
   { title: "10,000 Reasons (Bless the Lord)", artist: "Matt Redman" },
-  { title: "Alabaster Heart", artist: "Bethel Music, Kalley" },
+  { title: "Alabaster Heart", artist: "Bethel Music, Kalley", key: "D", chart: `
+[Verse 1]
+   D              Em         G
+So here it is, my alabaster heart
+    D               A                 G
+I’m keeping nothing back from Who You are
+   Bm              A                G
+No hidden treasure veiled by key or lock
+         Em                 D                Bm            G
+You’re a lifetime worth of worship and it’s only just the start
+ 
+[Verse 2]
+   D              Em           G
+So here it is my every waking day
+    D                   Em                G
+The minutes, hours, the years of endless praise
+           Bm          A                  G
+For you’re worthy far beyond all I could say
+          Em                 D              Bm             G
+There’s a lifetime worth of worship in the nuance of Your names
+ 
+[Chorus]
+       D         Em
+Let it rise like incense
+   G
+My whole life a fragrance
+A     Bm         A              G
+Every ounce here broken at Your feet
+      D          Em
+Every breath, an offering
+   G                             A    Bm
+My heart cries, these lungs sing over You,
+   A              G
+My worthy King of kings
+ 
+[Verse 3]
+D                 Em        G
+There it is, Your alabaster cross
+D              Em              G
+Giving all You are for all I’m not
+         Bm                A                G
+I can’t believe that’s the kind of King You are
+          Em            D                 Bm             G
+How could I not bring a lifetime worth of worship to You God
+ 
+[Chorus]
+       D         Em
+Let it rise like incense
+   G
+My whole life a fragrance
+A     Bm         A              G
+Every ounce here broken at Your feet
+      D          Em
+Every breath, an offering
+   G                             A    Bm
+My heart cries, these lungs sing over You,
+   A              G
+My worthy King of kings
+ 
+[Bridge]
+G            D/F#            Bm
+All my love, all my love, all my love
+A
+You can have it all
+G            D/F#            Bm
+All my love, all my love, all my love
+A
+You can have it all
+G            D/F#            Bm
+All my heart, all my soul, all my own
+A
+You can have it all
+G            D/F#            Bm
+All my heart, all my soul, all I own
+A
+You can have it all
+ 
+[move your heart bridge]
+        G          D
+Is it a fragrance
+          Bm          A
+Then I'll pour my oil out
+        G             D
+Is it a life laid down
+          Bm        A
+Then here I give my vow
+        G          D
+Is it a song I sing
+            Bm      A
+Then here's every melody
+                  G          D
+Just tell me what moves You
+             A
+Tell me what moves You
+` },
   { title: "All Hail King Jesus", artist: "Bethel Music" },
   { title: "All to Us", artist: "Hallal Music" },
   { title: "Amazing Grace (My Chains Are Gone)", artist: "Chris Tomlin", key: "D", chart: `
