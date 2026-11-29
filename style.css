@@ -39,6 +39,7 @@ body {
 .back[hidden] { display: none; }
 
 main { max-width: 720px; margin: 0 auto; padding: 16px; }
+main.wide { max-width: 1440px; }
 
 /* Search */
 .search {
@@ -315,3 +316,44 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
 .pick-mark { margin-left: 12px; font-size: 1.2rem; color: #9fb6e0; }
 .link-box { margin-top: 4px; }
 .link-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+/* Home song cards: one column on phones, up to ~5 across on a full-screen computer */
+.song-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+}
+.song-grid a {
+  margin-bottom: 0;
+  height: 100%;
+  padding: 10px 14px;
+  border-color: #20242c;
+  border-radius: 8px;
+  background: #15181e;
+}
+.song-grid a:hover { border-color: #343a46; }
+.song-grid .song-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.98rem;
+}
+.song-grid .song-artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+}
+.song-grid a > div { min-width: 0; }
+.song-grid .key-badge {
+  margin-left: 10px;
+  padding: 0;
+  background: none;
+  color: #9fb6e0;
+  font-size: 0.85rem;
+}
+.song-grid .pending-badge { display: none; }
+.song-grid a.no-chart { opacity: 0.55; }
+@media (min-width: 900px) {
+  .wide .search, .wide .focus-banner { max-width: 480px; }
+}

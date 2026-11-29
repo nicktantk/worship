@@ -383,6 +383,7 @@
     backEl.hidden = !back;
     backEl.href = back || "#/";
     addEl.hidden = focusEl.hidden = !showAdd;
+    app.className = "";
     app.innerHTML = "";
   }
 
@@ -448,7 +449,8 @@
     search.type = "search";
     search.placeholder = "Search " + songs.length + " songs by title, artist or lyrics";
     search.value = searchQuery;
-    var list = el("ul", "song-list");
+    app.className = "wide";
+    var list = el("ul", "song-list song-grid");
     var none = el("p", "empty", "No songs match.");
     app.appendChild(search);
     app.appendChild(list);
