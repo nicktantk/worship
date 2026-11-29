@@ -31,9 +31,11 @@ For example `Way Maker_Leeland_E.txt`. Use underscores `_` only to separate the 
 
 ### In the app (easiest)
 
-Tap **+** at the top of the song list to add a song, or open a song and tap **Add chart** / **Edit this song**. Fill in the title, artist and key, paste the chart (or pick a `Title_Artist_Key.txt` file), check the preview and press **Save**. The app saves it to GitHub for you, replacing the "No chart yet" placeholder if there is one.
+Tap **+** at the top of the song list to add a song, or open a song and tap **Add chart** / **Edit this song**. Fill in the title, artist and key, paste the chart (or pick a `Title_Artist_Key.txt` file), switch to the **Preview** tab to see exactly how it will look (try the chords switch and other keys), then press **Save**. The app saves it to GitHub for you, replacing the "No chart yet" placeholder if there is one.
 
-Saving needs a GitHub token with **Contents: Read and write** access to this repo, pasted into the app once per device.
+Nobody needs a token to save. The site owner sets this up once: open `https://nicktantk.github.io/worship/#/setup`, paste a fine-grained GitHub token (Only select repositories → `worship`, Contents: Read and write) and press **Save**. The browser scrambles the token and saves it to the repo as `token.enc.json`; the app uses it when anyone saves a song. To change or cut off access, delete the token on GitHub (saving stops) and run setup again with a new one.
+
+Note: the scrambling keeps GitHub from blocking the token, but someone determined could still recover it and edit the repo. Every change is in the GitHub history, so anything can be undone. Never commit a plain token: GitHub blocks it and revokes it.
 
 ### Typing a chart
 
