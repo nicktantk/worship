@@ -29,6 +29,12 @@ For example `Way Maker_Leeland_E.txt`. Use underscores `_` only to separate the 
 - **Don't use these in a title:** `_` `/` `\` `:` `*` `?` `"` `<` `>` `|`
 - The app sorts songs alphabetically by itself, so file order doesn't matter.
 
+### In the app (easiest)
+
+Tap **+** at the top of the song list to add a song, or open a song and tap **Add chart** / **Edit this song**. Fill in the title, artist and key, paste the chart (or pick a `Title_Artist_Key.txt` file), check the preview and press **Save**. The app saves it to GitHub for you, replacing the "No chart yet" placeholder if there is one.
+
+Saving needs a GitHub token with **Contents: Read and write** access to this repo, pasted into the app once per device.
+
 ### Typing a chart
 
 The file contains just the chart, with chords on the line above the words:

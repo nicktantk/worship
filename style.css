@@ -175,3 +175,89 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
 }
 .error-box p { margin: 8px 0 0; font-size: 0.95rem; }
 .error-detail { font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; }
+
+/* Add button (top bar) */
+.add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  margin-right: -6px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1.7rem;
+  font-weight: 300;
+  line-height: 1;
+  text-decoration: none;
+}
+.add:active { background: #262a33; }
+.add[hidden] { display: none; }
+
+/* Buttons */
+.button {
+  display: inline-block;
+  padding: 10px 16px;
+  border: 1px solid #343a46;
+  border-radius: 10px;
+  background: #1a1d24;
+  color: #e6e6e6;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button.primary { background: #5b7bb8; border-color: #5b7bb8; color: #fff; }
+.button.subtle { margin-top: 12px; font-weight: 500; color: #a0a6b1; }
+.button:disabled { opacity: 0.6; cursor: default; }
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #9fb6e0;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Editor */
+.editor { display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 0.85rem; font-weight: 600; color: #a0a6b1; }
+.field-hint { font-size: 0.8rem; color: #6c727d; }
+.editor input:not([type=file]), .editor select, .editor textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #2c313c;
+  border-radius: 10px;
+  background: #1a1d24;
+  color: #e6e6e6;
+  font: inherit;
+  font-size: 1rem;
+}
+.editor input:focus, .editor select:focus, .editor textarea:focus { outline: 2px solid #5b7bb8; outline-offset: -1px; }
+.file-input { color: #a0a6b1; font-size: 0.9rem; }
+.chart-input {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace !important;
+  font-size: 0.9rem !important;
+  line-height: 1.45;
+  white-space: pre;
+  overflow-x: auto;
+}
+.token-box {
+  padding: 12px 14px;
+  border: 1px solid #262a33;
+  border-radius: 10px;
+  background: #14161b;
+  font-size: 0.9rem;
+  color: #a0a6b1;
+}
+.preview {
+  padding: 14px;
+  border: 1px dashed #343a46;
+  border-radius: 10px;
+}
+.status { margin: 0; font-size: 0.9rem; color: #a0a6b1; min-height: 1.2em; }
+.status.error { color: #f2b8b0; }
+.status.warn { color: #e0a070; }

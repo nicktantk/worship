@@ -330,7 +330,9 @@
 
     var url = "https://api.github.com/repos/" + REPO + "/contents/" + FOLDER +
       "?ref=" + BRANCH + "&t=" + Date.now();
-    return fetch(url, { headers: { Accept: "application/vnd.github+json" } })
+    var headers = { Accept: "application/vnd.github+json" };
+    if (getToken()) headers.Authorization = "Bearer " + getToken();
+    return fetch(url, { headers: headers })
       .then(function (res) {
         if (!res.ok) throw new Error("GitHub said " + res.status);
         return res.json();
@@ -361,6 +363,7 @@
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
       })
       .then(function (text) {
+        song.raw = text;
         var parsed = parseChordPro(normalizeChart(text));
         song.sections = parsed.sections;
         if (!song.key && NOTE_VALUE[parsed.key] !== undefined) song.key = parsed.key;
@@ -400,11 +403,73 @@
 
   var songs = [];
 
+  // ---------- Saving songs to GitHub ----------
+
+  function getToken() { return loadPref("token", ""); }
+  function setToken(t) { savePref("token", t); }
+
+  function utf8ToBase64(text) {
+    var bytes = new TextEncoder().encode(text);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function githubWrite(method, fileName, body) {
+    var url = "https://api.github.com/repos/" + REPO + "/contents/" + FOLDER + "/" +
+      encodeURIComponent(fileName);
+    return fetch(url, {
+      method: method,
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: "Bearer " + getToken(),
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) {
+          var err = new Error(data.message || ("GitHub said " + res.status));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function explainError(err) {
+    if (err.status === 401) return "GitHub didn't accept the token. Check it was pasted fully, or ask for a new one.";
+    if (err.status === 403 || err.status === 404) return "This token isn't allowed to save to " + REPO + ". It needs Contents: Read and write access to this repo.";
+    if (err.status === 409 || err.status === 422) return "Someone changed this song at the same time. Reload the page and try again.";
+    return "Couldn't save: " + err.message + ". Check your connection and try again.";
+  }
+
+  var FILE_NAME_BAD = /[_\/\\:*?"<>|]/;
+  var KEY_OPTIONS = ["", "C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+
+  function makeFileName(title, artist, key) {
+    return [title, artist].concat(key ? [key] : []).join("_") + ".txt";
+  }
+
+  function sameSong(a, title, artist) {
+    return a.title.toLowerCase() === title.toLowerCase() &&
+      a.artist.toLowerCase() === artist.toLowerCase();
+  }
+
+  function fileListFromSongs() {
+    return songs.map(function (s) {
+      return { name: s.file, sha: s.sha, size: s.hasChart ? 1 : 0 };
+    });
+  }
+
+
   var searchQuery = "";
 
   var app = document.getElementById("app");
   var titleEl = document.getElementById("page-title");
   var backEl = document.getElementById("back");
+  var addEl = document.getElementById("add");
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -416,6 +481,7 @@
   function renderList() {
     titleEl.textContent = "Worship Songs";
     backEl.hidden = true;
+    addEl.hidden = false;
     document.title = "Worship Songs";
     app.innerHTML = "";
 
@@ -470,9 +536,44 @@
     refreshList = fill;
   }
 
+  function renderChart(container, sections, originalKey, targetKey, showChords) {
+    sections.forEach(function (section) {
+      var sec = el("div", "section " + section.type);
+      if (section.label) sec.appendChild(el("h2", "section-label", section.label));
+
+      section.lines.forEach(function (line) {
+        if (line.kind === "note") {
+          sec.appendChild(el("p", "note", line.text));
+          return;
+        }
+
+        var hasChords = line.segments.some(function (s) { return s.chord; });
+
+        if (showChords && hasChords) {
+          var row = el("div", "line chorded");
+          line.segments.forEach(function (seg) {
+            var s = el("span", "seg");
+            s.appendChild(el("span", "chord",
+              seg.chord ? transposeChord(seg.chord, originalKey, targetKey) : "\u00a0"));
+            s.appendChild(el("span", "lyric", seg.text || "\u00a0"));
+            row.appendChild(s);
+          });
+          sec.appendChild(row);
+        } else {
+          var text = line.segments.map(function (s) { return s.text; }).join("")
+            .replace(/\s{2,}/g, " ").trim();
+          if (text) sec.appendChild(el("div", "line", text)); // skip chord-only lines
+        }
+      });
+
+      container.appendChild(sec);
+    });
+  }
+
   function renderSong(song) {
     titleEl.textContent = song.title;
     backEl.hidden = false;
+    addEl.hidden = true;
     document.title = song.title + " · Worship Songs";
     app.innerHTML = "";
 
@@ -496,6 +597,9 @@
     if (song.artist) app.appendChild(el("p", "song-meta", song.artist));
 
     if (!song.hasChart) {
+      var addChart = el("a", "button primary", "Add chart");
+      addChart.href = "#/edit/" + encodeURIComponent(song.id);
+      app.appendChild(addChart);
       app.appendChild(el("p", "empty",
         "The chart for this song hasn't been added yet. Paste it into this song's file " +
         "in the songs folder on GitHub (from your church's licensed copy, e.g. CCLI SongSelect)."));
@@ -541,40 +645,230 @@
     }
     app.appendChild(toolbar);
 
-    // Song body
-    song.sections.forEach(function (section) {
-      var sec = el("div", "section " + section.type);
-      if (section.label) sec.appendChild(el("h2", "section-label", section.label));
+    renderChart(app, song.sections, originalKey, targetKey, state.showChords);
 
-      section.lines.forEach(function (line) {
-        if (line.kind === "note") {
-          sec.appendChild(el("p", "note", line.text));
-          return;
-        }
-
-        var hasChords = line.segments.some(function (s) { return s.chord; });
-
-        if (state.showChords && hasChords) {
-          var row = el("div", "line chorded");
-          line.segments.forEach(function (seg) {
-            var s = el("span", "seg");
-            s.appendChild(el("span", "chord",
-              seg.chord ? transposeChord(seg.chord, originalKey, targetKey) : " "));
-            s.appendChild(el("span", "lyric", seg.text || " "));
-            row.appendChild(s);
-          });
-          sec.appendChild(row);
-        } else {
-          var text = line.segments.map(function (s) { return s.text; }).join("")
-            .replace(/\s{2,}/g, " ").trim();
-          if (text) sec.appendChild(el("div", "line", text)); // skip chord-only lines
-        }
-      });
-
-      app.appendChild(sec);
-    });
+    var edit = el("a", "button subtle", "Edit this song");
+    edit.href = "#/edit/" + encodeURIComponent(song.id);
+    app.appendChild(edit);
 
     window.scrollTo(0, 0);
+  }
+
+  // ---------- Add / edit song ----------
+
+  function field(labelText, input, hint) {
+    var wrap = el("label", "field");
+    wrap.appendChild(el("span", "field-label", labelText));
+    wrap.appendChild(input);
+    if (hint) wrap.appendChild(el("span", "field-hint", hint));
+    return wrap;
+  }
+
+  function renderEditor(song) {
+    var editing = !!song;
+    titleEl.textContent = editing ? (song.hasChart ? "Edit song" : "Add chart") : "Add song";
+    document.title = titleEl.textContent + " · Worship Songs";
+    backEl.hidden = false;
+    backEl.href = editing ? "#/song/" + encodeURIComponent(song.id) : "#/";
+    addEl.hidden = true;
+    app.innerHTML = "";
+
+    if (editing && song.hasChart && !song.loaded) {
+      app.appendChild(el("p", "empty", "Loading…"));
+      loadChart(song).then(function () {
+        if (location.hash === "#/edit/" + encodeURIComponent(song.id)) renderEditor(song);
+      });
+      return;
+    }
+
+    var form = el("form", "editor");
+    form.noValidate = true;
+
+    // Token
+    var tokenBox = el("div", "token-box");
+    function drawToken() {
+      tokenBox.innerHTML = "";
+      if (getToken()) {
+        tokenBox.appendChild(el("span", "", "✓ GitHub token saved on this device. "));
+        var forget = el("button", "link-button", "Remove");
+        forget.type = "button";
+        forget.addEventListener("click", function () { setToken(""); drawToken(); });
+        tokenBox.appendChild(forget);
+      } else {
+        var t = el("input");
+        t.type = "password";
+        t.placeholder = "Paste your GitHub token";
+        t.autocomplete = "off";
+        t.id = "token-input";
+        tokenBox.appendChild(field("GitHub token", t,
+          "Needed once per device to save songs. It stays on this phone or computer."));
+      }
+    }
+    drawToken();
+    form.appendChild(tokenBox);
+
+    // Load from file
+    var fileInput = el("input");
+    fileInput.type = "file";
+    fileInput.accept = ".txt,text/plain";
+    fileInput.className = "file-input";
+    form.appendChild(field("Load a song file (optional)", fileInput,
+      "A file named Title_Artist_Key.txt fills in everything below."));
+
+    var title = el("input");
+    title.value = editing ? song.title : "";
+    title.placeholder = "e.g. Way Maker";
+    form.appendChild(field("Title", title));
+
+    var artist = el("input");
+    artist.value = editing ? song.artist : "";
+    artist.placeholder = "e.g. Leeland";
+    form.appendChild(field("Artist", artist));
+
+    var key = el("select");
+    KEY_OPTIONS.forEach(function (k) {
+      var o = el("option", "", k || "— choose —");
+      o.value = k;
+      key.appendChild(o);
+    });
+    key.value = editing && KEY_OPTIONS.indexOf(song.key) !== -1 ? song.key : "";
+    form.appendChild(field("Key the chords are written in", key));
+
+    var chart = el("textarea", "chart-input");
+    chart.rows = 14;
+    chart.spellcheck = false;
+    chart.wrap = "off";
+    chart.placeholder = "[Verse 1]\nG              C\nFirst line of words here\n\n[Chorus]\nC         G\nChorus words here";
+    chart.value = editing && song.raw ? song.raw.replace(/\s+$/, "") : "";
+    form.appendChild(field("Chart", chart, "Chords on the line above the words. Use spaces to line them up."));
+
+    var previewWrap = el("div", "preview");
+    previewWrap.appendChild(el("h2", "section-label", "Preview"));
+    var preview = el("div");
+    previewWrap.appendChild(preview);
+
+    function updatePreview() {
+      preview.innerHTML = "";
+      var parsed = parseChordPro(normalizeChart(chart.value));
+      if (!parsed.sections.length) {
+        preview.appendChild(el("p", "note", "Paste a chart to see how it will look."));
+        return;
+      }
+      renderChart(preview, parsed.sections, key.value, key.value, true);
+    }
+    var timer;
+    chart.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(updatePreview, 250); });
+
+    fileInput.addEventListener("change", function () {
+      var f = fileInput.files && fileInput.files[0];
+      if (!f) return;
+      var parts = f.name.replace(/\.txt$/i, "").split("_").map(function (x) { return x.trim(); });
+      if (parts[0]) title.value = parts[0];
+      if (parts[1]) artist.value = parts[1];
+      if (parts[2] && KEY_OPTIONS.indexOf(parts[2]) !== -1) key.value = parts[2];
+      f.text().then(function (text) { chart.value = text.replace(/\s+$/, ""); updatePreview(); });
+    });
+
+    var status = el("p", "status");
+    var save = el("button", "button primary", editing ? "Save changes" : "Save song");
+    save.type = "submit";
+    var confirmReplace = false;
+
+    form.appendChild(previewWrap);
+    form.appendChild(status);
+    form.appendChild(save);
+    app.appendChild(form);
+    updatePreview();
+
+    function showStatus(text, kind) {
+      status.textContent = text;
+      status.className = "status " + (kind || "");
+    }
+
+    [title, artist, key, chart].forEach(function (input) {
+      input.addEventListener(input === key ? "change" : "input", function () {
+        if (input === key) updatePreview();
+        if (status.className.indexOf("error") !== -1 || confirmReplace) showStatus("");
+        confirmReplace = false;
+        save.textContent = editing ? "Save changes" : "Save song";
+      });
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var tokenInput = document.getElementById("token-input");
+      if (tokenInput && tokenInput.value.trim()) setToken(tokenInput.value.trim());
+      if (!getToken()) return showStatus("Paste your GitHub token first.", "error");
+
+      var t = title.value.trim().replace(/\s+/g, " ");
+      var a = artist.value.trim().replace(/\s+/g, " ");
+      var k = key.value;
+      var text = chart.value.replace(/\t/g, "    ").replace(/\s+$/, "");
+      if (!t) return showStatus("Add a title.", "error");
+      if (!a) return showStatus("Add an artist.", "error");
+      if (FILE_NAME_BAD.test(t + a)) {
+        return showStatus("Titles and artists can't contain _ / \\ : * ? \" < > |", "error");
+      }
+      if (text && !k) return showStatus("Choose the key the chords are written in.", "error");
+
+      var name = makeFileName(t, a, k);
+      var existing = songs.filter(function (x) { return x.file === name; })[0];
+      // Other files for the same song (e.g. the placeholder without a key, or the old name when renaming).
+      var replaced = songs.filter(function (x) {
+        return x.file !== name && (x === song || sameSong(x, t, a));
+      });
+
+      if (existing && existing !== song && !confirmReplace) {
+        confirmReplace = true;
+        save.textContent = "Replace existing song";
+        return showStatus("“" + t + "” by " + a + " already has a chart. Press again to replace it.", "warn");
+      }
+
+      save.disabled = true;
+      showStatus("Saving…");
+      var verb = existing || replaced.length ? "Update" : "Add";
+      var body = {
+        message: verb + " " + t + " (" + a + ")",
+        content: utf8ToBase64(text ? text + "\n" : ""),
+        branch: BRANCH
+      };
+      if (existing) body.sha = existing.sha;
+
+      githubWrite("PUT", name, body)
+        .then(function (res) {
+          // Remove the old files for this song one at a time.
+          return replaced.reduce(function (chain, old) {
+            return chain.then(function () {
+              return githubWrite("DELETE", old.file, {
+                message: "Remove old file for " + t + " (" + a + ")",
+                sha: old.sha,
+                branch: BRANCH
+              }).catch(function (err) { if (err.status !== 404) throw err; });
+            });
+          }, Promise.resolve()).then(function () { return res; });
+        })
+        .then(function (res) {
+          songs = songs.filter(function (x) { return x !== existing && replaced.indexOf(x) === -1; });
+          var fresh = songFromFile({ name: name, sha: res.content && res.content.sha, size: text.length });
+          var parsed = parseChordPro(normalizeChart(text));
+          fresh.raw = text;
+          fresh.sections = parsed.sections;
+          fresh.hasChart = parsed.sections.length > 0;
+          fresh.loaded = true;
+          fresh.searchText += " " + text.toLowerCase();
+          var id = slugify(t) || "song";
+          var taken = songs.some(function (x) { return x.id === id; });
+          fresh.id = taken ? id + "-" + Date.now() : id;
+          songs.push(fresh);
+          savePref("fileList", { time: Date.now(), files: fileListFromSongs() });
+          location.hash = "#/song/" + encodeURIComponent(fresh.id);
+        })
+        .catch(function (err) {
+          save.disabled = false;
+          showStatus(explainError(err), "error");
+          if (err.status === 401) { setToken(""); drawToken(); }
+        });
+    });
   }
 
   var currentSongId = null;
@@ -584,6 +878,14 @@
     var match = location.hash.match(/^#\/song\/(.+)$/);
     refreshList = null;
     currentSongId = null;
+    backEl.href = "#/";
+    if (location.hash === "#/add") return renderEditor(null);
+    var editMatch = location.hash.match(/^#\/edit\/(.+)$/);
+    if (editMatch) {
+      var editId = decodeURIComponent(editMatch[1]);
+      var toEdit = songs.filter(function (s) { return s.id === editId; })[0];
+      if (toEdit) return renderEditor(toEdit);
+    }
     if (match) {
       var id = decodeURIComponent(match[1]);
       var song = songs.filter(function (s) { return s.id === id; })[0];
