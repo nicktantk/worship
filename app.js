@@ -485,8 +485,6 @@
         info.appendChild(el("div", "song-title", song.title));
         if (song.artist) info.appendChild(el("div", "song-artist", song.artist));
         a.appendChild(info);
-        if (!song.hasChart) a.appendChild(el("span", "pending-badge", "No chart yet"));
-        else if (song.key) a.appendChild(el("span", "key-badge", song.key));
         var li = el("li");
         li.appendChild(a);
         list.appendChild(li);

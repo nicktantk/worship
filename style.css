@@ -345,14 +345,6 @@ main.wide { max-width: 1440px; }
   font-size: 0.8rem;
 }
 .song-grid a > div { min-width: 0; }
-.song-grid .key-badge {
-  margin-left: 10px;
-  padding: 0;
-  background: none;
-  color: #9fb6e0;
-  font-size: 0.85rem;
-}
-.song-grid .pending-badge { display: none; }
 .song-grid a.no-chart { opacity: 0.55; }
 @media (min-width: 900px) {
   .wide .search, .wide .focus-banner { max-width: 480px; }
