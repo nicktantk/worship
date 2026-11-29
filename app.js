@@ -706,13 +706,13 @@
 
   // ---------- Focus (a worship plan shared as a link) ----------
   //
-  // A focus lives entirely in its link: #/focus?name=Sunday&songs=id1,id2
+  // A focus lives entirely in its link: #/focus?songs=id1,id2
 
   var activeFocus = null; // the focus last opened, for previous/next on song pages
-  var draft = { name: "", ids: [] };
+  var draft = { ids: [] };
 
-  function focusHash(name, ids) {
-    return "#/focus?name=" + encodeURIComponent(name) + "&songs=" + ids.map(encodeURIComponent).join(",");
+  function focusHash(ids) {
+    return "#/focus?songs=" + ids.map(encodeURIComponent).join(",");
   }
 
   function songItem(song, number) {
@@ -759,7 +759,7 @@
     var edit = el("button", "button subtle", "Edit this focus");
     edit.type = "button";
     edit.addEventListener("click", function () {
-      draft = { name: params.get("name") || "", ids: ids.filter(findSong) };
+      draft = { ids: ids.filter(findSong) };
       location.hash = "#/focus/new";
     });
     app.appendChild(edit);
@@ -769,28 +769,20 @@
     setPage("Add focus", "#/", false);
     var form = el("div", "editor");
 
-    var name = el("input");
-    name.placeholder = "e.g. Sunday 30 Nov";
-    name.value = draft.name;
-    name.addEventListener("input", function () { draft.name = name.value; });
-    form.appendChild(field("Name", name));
-
-    form.appendChild(el("span", "field-label", "Songs in order"));
-    var chosen = el("ol", "focus-chosen");
-    form.appendChild(chosen);
-
-    var result = el("div", "focus-result");
     var create = el("button", "button primary", "Create link");
     create.type = "button";
-    form.appendChild(create);
-    form.appendChild(result);
-
-    form.appendChild(el("span", "field-label", "Add songs"));
+    var result = el("div", "focus-result");
+    var chosen = el("ol", "focus-chosen");
     var search = el("input", "search");
     search.type = "search";
     search.placeholder = "Search songs";
-    form.appendChild(search);
     var pick = el("ul", "song-list pick-list");
+
+    form.appendChild(create);
+    form.appendChild(result);
+    form.appendChild(chosen);
+    form.appendChild(el("span", "field-label", "Add songs"));
+    form.appendChild(search);
     form.appendChild(pick);
     app.appendChild(form);
 
@@ -814,7 +806,7 @@
     function draw() {
       result.innerHTML = "";
       chosen.innerHTML = "";
-      if (!draft.ids.length) chosen.appendChild(el("li", "note", "Tap songs below to add them."));
+      if (!draft.ids.length) chosen.appendChild(el("li", "note", "Tap songs below to add them here."));
       draft.ids.forEach(function (id, i) {
         var song = findSong(id);
         var li = el("li");
@@ -853,7 +845,7 @@
     create.addEventListener("click", function () {
       result.innerHTML = "";
       if (!draft.ids.length) { result.appendChild(el("p", "status error", "Add at least one song.")); return; }
-      var hash = focusHash(draft.name.trim() || "Worship focus", draft.ids);
+      var hash = focusHash(draft.ids);
       var url = location.origin + location.pathname + hash;
       var box = el("input", "link-box");
       box.readOnly = true;
@@ -872,7 +864,7 @@
         var share = el("button", "button", "Share");
         share.type = "button";
         share.addEventListener("click", function () {
-          navigator.share({ title: draft.name.trim() || "Worship focus", url: url }).catch(function () {});
+          navigator.share({ title: "Worship focus", url: url }).catch(function () {});
         });
         row.appendChild(share);
       }
