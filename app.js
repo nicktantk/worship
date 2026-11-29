@@ -999,7 +999,14 @@
           });
         })
         .then(function (res) {
-          if (!res.ok) { var e2 = new Error("GitHub said " + res.status); e2.status = res.status; throw e2; }
+          if (!res.ok) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              var e2 = new Error("GitHub said " + res.status);
+              e2.status = res.status;
+              e2.detail = data.message || "";
+              throw e2;
+            });
+          }
           sharedToken = token;
           input.value = "";
           status.textContent = "✓ Done. Anyone can now add songs with the + button. You can close this page.";
@@ -1009,7 +1016,7 @@
           btn.disabled = false;
           status.textContent = err.status === 401
             ? "GitHub didn't accept that token. Check it was copied fully."
-            : explainError(err);
+            : explainError(err) + (err.detail ? " (GitHub: " + err.detail + ")" : "");
           status.className = "status error";
         });
     });
