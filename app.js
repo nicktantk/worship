@@ -570,6 +570,39 @@
     });
   }
 
+  // Chords switch + key buttons, used on song pages and in the editor preview.
+  function buildToolbar(originalKey, targetKey, showChords, onToggle, onKey) {
+    var toolbar = el("div", "toolbar");
+
+    var toggle = el("label", "toggle");
+    var checkbox = el("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = showChords;
+    checkbox.addEventListener("change", function () { onToggle(checkbox.checked); });
+    toggle.appendChild(checkbox);
+    toggle.appendChild(el("span", "switch"));
+    toggle.appendChild(el("span", "", "Chords"));
+    toolbar.appendChild(toggle);
+
+    if (showChords && NOTE_VALUE[originalKey] !== undefined) {
+      var keys = el("div", "keys");
+      keys.appendChild(el("span", "keys-label", "Key"));
+      KEYS.forEach(function (k) {
+        var btn = el("button", k === targetKey ? "active" : "");
+        btn.type = "button";
+        btn.textContent = k;
+        if (k === originalKey) {
+          btn.appendChild(el("span", "orig", " orig"));
+          btn.title = "Original key";
+        }
+        btn.addEventListener("click", function () { onKey(k); });
+        keys.appendChild(btn);
+      });
+      toolbar.appendChild(keys);
+    }
+    return toolbar;
+  }
+
   function renderSong(song) {
     titleEl.textContent = song.title;
     backEl.hidden = false;
@@ -607,43 +640,16 @@
       return;
     }
 
-    // Toolbar: chords toggle + key picker
-    var toolbar = el("div", "toolbar");
-
-    var toggle = el("label", "toggle");
-    var checkbox = el("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = state.showChords;
-    checkbox.addEventListener("change", function () {
-      state.showChords = checkbox.checked;
-      savePref("showChords", state.showChords);
-      renderSong(song);
-    });
-    toggle.appendChild(checkbox);
-    toggle.appendChild(el("span", "switch"));
-    toggle.appendChild(el("span", "", "Chords"));
-    toolbar.appendChild(toggle);
-
-    if (state.showChords && NOTE_VALUE[originalKey] !== undefined) {
-      var keys = el("div", "keys");
-      keys.appendChild(el("span", "keys-label", "Key"));
-      KEYS.forEach(function (k) {
-        var btn = el("button", k === targetKey ? "active" : "");
-        btn.type = "button";
-        btn.textContent = k;
-        if (k === originalKey) {
-          btn.appendChild(el("span", "orig", " orig"));
-          btn.title = "Original key";
-        }
-        btn.addEventListener("click", function () {
-          state.keyBySong[song.id] = k;
-          renderSong(song);
-        });
-        keys.appendChild(btn);
-      });
-      toolbar.appendChild(keys);
-    }
-    app.appendChild(toolbar);
+    app.appendChild(buildToolbar(originalKey, targetKey, state.showChords,
+      function (on) {
+        state.showChords = on;
+        savePref("showChords", on);
+        renderSong(song);
+      },
+      function (k) {
+        state.keyBySong[song.id] = k;
+        renderSong(song);
+      }));
 
     renderChart(app, song.sections, originalKey, targetKey, state.showChords);
 
@@ -683,6 +689,7 @@
 
     var form = el("form", "editor");
     form.noValidate = true;
+    var editPanel = el("div", "editor-panel");
 
     // Token
     var tokenBox = el("div", "token-box");
@@ -705,25 +712,25 @@
       }
     }
     drawToken();
-    form.appendChild(tokenBox);
+    editPanel.appendChild(tokenBox);
 
     // Load from file
     var fileInput = el("input");
     fileInput.type = "file";
     fileInput.accept = ".txt,text/plain";
     fileInput.className = "file-input";
-    form.appendChild(field("Load a song file (optional)", fileInput,
+    editPanel.appendChild(field("Load a song file (optional)", fileInput,
       "A file named Title_Artist_Key.txt fills in everything below."));
 
     var title = el("input");
     title.value = editing ? song.title : "";
     title.placeholder = "e.g. Way Maker";
-    form.appendChild(field("Title", title));
+    editPanel.appendChild(field("Title", title));
 
     var artist = el("input");
     artist.value = editing ? song.artist : "";
     artist.placeholder = "e.g. Leeland";
-    form.appendChild(field("Artist", artist));
+    editPanel.appendChild(field("Artist", artist));
 
     var key = el("select");
     KEY_OPTIONS.forEach(function (k) {
@@ -732,7 +739,7 @@
       key.appendChild(o);
     });
     key.value = editing && KEY_OPTIONS.indexOf(song.key) !== -1 ? song.key : "";
-    form.appendChild(field("Key the chords are written in", key));
+    editPanel.appendChild(field("Key the chords are written in", key));
 
     var chart = el("textarea", "chart-input");
     chart.rows = 14;
@@ -740,24 +747,50 @@
     chart.wrap = "off";
     chart.placeholder = "[Verse 1]\nG              C\nFirst line of words here\n\n[Chorus]\nC         G\nChorus words here";
     chart.value = editing && song.raw ? song.raw.replace(/\s+$/, "") : "";
-    form.appendChild(field("Chart", chart, "Chords on the line above the words. Use spaces to line them up."));
+    editPanel.appendChild(field("Chart", chart, "Chords on the line above the words. Use spaces to line them up."));
 
-    var previewWrap = el("div", "preview");
-    previewWrap.appendChild(el("h2", "section-label", "Preview"));
-    var preview = el("div");
-    previewWrap.appendChild(preview);
+    // Preview tab: the song exactly as it will look in the app, before saving.
+    var previewPanel = el("div", "editor-panel");
+    previewPanel.hidden = true;
+    var pvChords = true;
+    var pvKey = "";
 
     function updatePreview() {
-      preview.innerHTML = "";
+      previewPanel.innerHTML = "";
       var parsed = parseChordPro(normalizeChart(chart.value));
+      previewPanel.appendChild(el("h2", "preview-title", title.value.trim() || "Untitled"));
+      if (artist.value.trim()) previewPanel.appendChild(el("p", "song-meta", artist.value.trim()));
       if (!parsed.sections.length) {
-        preview.appendChild(el("p", "note", "Paste a chart to see how it will look."));
+        previewPanel.appendChild(el("p", "empty", "Nothing to preview yet. Paste a chart on the Edit tab."));
         return;
       }
-      renderChart(preview, parsed.sections, key.value, key.value, true);
+      if (KEYS.indexOf(pvKey) === -1 && pvKey !== key.value) pvKey = key.value;
+      previewPanel.appendChild(buildToolbar(key.value, pvKey || key.value, pvChords,
+        function (on) { pvChords = on; updatePreview(); },
+        function (k) { pvKey = k; updatePreview(); }));
+      renderChart(previewPanel, parsed.sections, key.value, pvKey || key.value, pvChords);
+      if (!key.value) {
+        previewPanel.appendChild(el("p", "note", "Choose a key on the Edit tab to try other keys."));
+      }
     }
-    var timer;
-    chart.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(updatePreview, 250); });
+
+    var tabs = el("div", "tabs");
+    var editTab = el("button", "tab active", "Edit");
+    var previewTab = el("button", "tab", "Preview");
+    editTab.type = previewTab.type = "button";
+    function showTab(which) {
+      var preview = which === "preview";
+      if (preview) { pvKey = key.value; updatePreview(); }
+      editPanel.hidden = preview;
+      previewPanel.hidden = !preview;
+      editTab.className = "tab" + (preview ? "" : " active");
+      previewTab.className = "tab" + (preview ? " active" : "");
+      window.scrollTo(0, 0);
+    }
+    editTab.addEventListener("click", function () { showTab("edit"); });
+    previewTab.addEventListener("click", function () { showTab("preview"); });
+    tabs.appendChild(editTab);
+    tabs.appendChild(previewTab);
 
     fileInput.addEventListener("change", function () {
       var f = fileInput.files && fileInput.files[0];
@@ -766,7 +799,7 @@
       if (parts[0]) title.value = parts[0];
       if (parts[1]) artist.value = parts[1];
       if (parts[2] && KEY_OPTIONS.indexOf(parts[2]) !== -1) key.value = parts[2];
-      f.text().then(function (text) { chart.value = text.replace(/\s+$/, ""); updatePreview(); });
+      f.text().then(function (text) { chart.value = text.replace(/\s+$/, ""); });
     });
 
     var status = el("p", "status");
@@ -774,11 +807,12 @@
     save.type = "submit";
     var confirmReplace = false;
 
-    form.appendChild(previewWrap);
+    form.appendChild(tabs);
+    form.appendChild(editPanel);
+    form.appendChild(previewPanel);
     form.appendChild(status);
     form.appendChild(save);
     app.appendChild(form);
-    updatePreview();
 
     function showStatus(text, kind) {
       status.textContent = text;
@@ -787,7 +821,6 @@
 
     [title, artist, key, chart].forEach(function (input) {
       input.addEventListener(input === key ? "change" : "input", function () {
-        if (input === key) updatePreview();
         if (status.className.indexOf("error") !== -1 || confirmReplace) showStatus("");
         confirmReplace = false;
         save.textContent = editing ? "Save changes" : "Save song";
