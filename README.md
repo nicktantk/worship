@@ -9,25 +9,31 @@ A simple song-sheet web app for the cell group worship team.
 ## Put it on GitHub Pages
 
 1. Create a new repository on GitHub (e.g. `worship-songs`). It can be public or private, but Pages on private repos needs a paid plan.
-2. Upload these files to the root of the repo: `index.html`, `style.css`, `app.js`, `songs.js`, `README.md`.
+2. Upload these files to the root of the repo: `index.html`, `style.css`, `app.js`, `README.md` and the `songs` folder.
 3. Go to **Settings → Pages**. Under *Build and deployment*, choose **Deploy from a branch**, branch **main**, folder **/ (root)**, then **Save**.
 4. After a minute the site is live at `https://<your-username>.github.io/worship-songs/`.
 5. On a phone, open the link and use **Add to Home Screen** so it opens like an app.
 
-To try it on your computer first, just double-click `index.html`.
-
 ## Adding or editing songs
 
-All songs live in `songs.js`. A song without a chart is one line:
+Every song is its own text file in the **`songs`** folder, named:
 
-```js
-{ title: "Way Maker", artist: "Leeland" },
+```
+Title_Artist_Key.txt
 ```
 
-To add its chart, add a `key` and a `chart`, typing the chart the normal way, with chords on the line above the words:
+For example `Way Maker_Leeland_E.txt`. Use underscores `_` only to separate the three parts.
 
-```js
-{ title: "Song Name", artist: "Artist", key: "G", chart: `
+- **Key** is the key the chords are written in (C, D, E, G, Bb, F#m...). The app changes key from it. Leave it off (`Title_Artist.txt`) until the chart is added.
+- **An empty file** shows in the app as "No chart yet".
+- **Don't use these in a title:** `_` `/` `\` `:` `*` `?` `"` `<` `>` `|`
+- The app sorts songs alphabetically by itself, so file order doesn't matter.
+
+### Typing a chart
+
+The file contains just the chart, with chords on the line above the words:
+
+```
 [Verse 1]
 G              C
 First line of words here
@@ -37,16 +43,20 @@ Second line of words here
 [Chorus]
 C         G
 Chorus words here
-` },
 ```
 
 - Line each chord up above the syllable it lands on. Use spaces, not tabs.
 - Section names like `[Verse 1]`, `[Chorus]`, `Bridge:` become labels.
-- `key` is the key the chords are typed in. The app transposes from it to C, D, E or G.
-- Don't use the backtick character (`` ` ``) inside a chart.
-- Inline chords (`[G]First line of [C]words`) also work if you prefer that style.
+- `[Interlude] C G D` shows the label with the chords under it.
+- Inline chords (`[G]First line of [C]words`) also work.
 
-On GitHub, open `songs.js`, click the pencil icon to edit, make your changes, then **Commit changes**. The site updates within a minute or two.
+### On GitHub
+
+- **Add a song:** open the `songs` folder → **Add file → Create new file** → type the file name and paste the chart → **Commit changes**.
+- **Add a chart to an existing song:** open its file → pencil icon → paste the chart. To add the key, rename the file (edit the name box at the top) → **Commit changes**.
+- New songs appear in the app right away; a brand-new chart can take a minute to show.
+
+The app gets the list of files from GitHub. GitHub allows about 60 list requests per hour per internet connection, and the app keeps the last list it saw, so normal use stays well under that.
 
 ## Song licensing
 

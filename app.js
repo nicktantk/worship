@@ -287,30 +287,118 @@
     keyBySong: {} // chosen key for this visit, per song
   };
 
+  // ---------- Loading songs from the songs/ folder ----------
+  //
+  // Each song is one text file in songs/, named  Title_Artist_Key.txt
+  // (or Title_Artist.txt before a chart is added). The file holds the chart.
+  // GitHub Pages can't list a folder, so the file list comes from the
+  // GitHub API; the charts themselves are loaded from this site.
+
+  var REPO = "nicktantk/worship";
+  var BRANCH = "main";
+  var FOLDER = "songs";
+  var LIST_CACHE_SECONDS = 60;
+
   function slugify(text) {
     return text.toLowerCase()
-      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   }
 
-  var songs = (window.SONGS || []).map(function (s) {
-    var chart = s.chart || s.chordpro;
-    var parsed = chart
-      ? parseChordPro(normalizeChart(chart))
-      : { title: "", artist: "", key: "", sections: [] };
-    parsed.title = parsed.title || s.title || "Untitled";
-    parsed.artist = parsed.artist || s.artist || "";
-    parsed.key = parsed.key || s.key || "";
-    parsed.id = s.id || slugify(parsed.title);
-    parsed.hasChart = parsed.sections.length > 0;
-    parsed.searchText = (parsed.title + " " + parsed.artist + " " +
-      parsed.sections.map(function (sec) {
-        return sec.lines.map(function (l) {
-          return l.segments ? l.segments.map(function (g) { return g.text; }).join("") : "";
-        }).join(" ");
-      }).join(" ")).toLowerCase();
-    return parsed;
-  });
+  function songFromFile(file) {
+    var base = file.name.replace(/\.txt$/i, "");
+    var parts = base.split("_").map(function (p) { return p.trim(); });
+    var key = parts[2] || "";
+    if (!/^[A-G][#b]?m?$/.test(key)) key = "";
+    return {
+      file: file.name,
+      sha: file.sha,
+      title: parts[0] || "Untitled",
+      artist: parts[1] || "",
+      key: key,
+      hasChart: file.size > 0,
+      loaded: false,
+      sections: [],
+      searchText: (parts[0] + " " + (parts[1] || "")).toLowerCase()
+    };
+  }
+
+  function fetchFileList() {
+    var cached = loadPref("fileList", null);
+    var fresh = cached && (Date.now() - cached.time) / 1000 < LIST_CACHE_SECONDS;
+    if (fresh) return Promise.resolve(cached.files);
+
+    var url = "https://api.github.com/repos/" + REPO + "/contents/" + FOLDER +
+      "?ref=" + BRANCH + "&t=" + Date.now();
+    return fetch(url, { headers: { Accept: "application/vnd.github+json" } })
+      .then(function (res) {
+        if (!res.ok) throw new Error("GitHub said " + res.status);
+        return res.json();
+      })
+      .then(function (items) {
+        var files = items
+          .filter(function (f) { return f.type === "file" && /\.txt$/i.test(f.name); })
+          .map(function (f) { return { name: f.name, sha: f.sha, size: f.size }; });
+        savePref("fileList", { time: Date.now(), files: files });
+        return files;
+      })
+      .catch(function (err) {
+        // Offline or GitHub's hourly limit reached: use the last list we saw.
+        if (cached) return cached.files;
+        throw err;
+      });
+  }
+
+  function loadChart(song) {
+    if (song.loaded || !song.hasChart) return Promise.resolve(song);
+    if (song.loading) return song.loading;
+    var path = FOLDER + "/" + encodeURIComponent(song.file);
+    song.loading = fetch(path + "?v=" + song.sha)
+      .then(function (res) {
+        if (res.ok) return res.text();
+        // Just added and the site hasn't updated yet: read it from GitHub directly.
+        return fetch("https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/" + path)
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+      })
+      .then(function (text) {
+        var parsed = parseChordPro(normalizeChart(text));
+        song.sections = parsed.sections;
+        if (!song.key && NOTE_VALUE[parsed.key] !== undefined) song.key = parsed.key;
+        song.hasChart = song.sections.length > 0;
+        song.searchText += " " + song.sections.map(function (sec) {
+          return sec.lines.map(function (l) {
+            return l.segments ? l.segments.map(function (g) { return g.text; }).join("") : "";
+          }).join(" ");
+        }).join(" ").toLowerCase();
+        song.loaded = true;
+        return song;
+      })
+      .catch(function () {
+        song.loading = null;
+        song.failed = true;
+        return song;
+      });
+    return song.loading;
+  }
+
+  // Load every chart in the background so lyrics search works.
+  function loadAllCharts(onProgress) {
+    var queue = songs.filter(function (s) { return s.hasChart && !s.loaded; });
+    var running = 0;
+    function next() {
+      while (running < 6 && queue.length) {
+        running++;
+        loadChart(queue.shift()).then(function () {
+          running--;
+          onProgress();
+          next();
+        });
+      }
+    }
+    next();
+  }
+
+  var songs = [];
 
   var searchQuery = "";
 
@@ -378,6 +466,8 @@
       fill();
     });
     fill();
+    // Charts load in the background; update badges and lyrics search as they arrive.
+    refreshList = fill;
   }
 
   function renderSong(song) {
@@ -386,6 +476,20 @@
     document.title = song.title + " · Worship Songs";
     app.innerHTML = "";
 
+    if (song.hasChart && !song.loaded) {
+      if (song.artist) app.appendChild(el("p", "song-meta", song.artist));
+      app.appendChild(el("p", "empty", song.failed
+        ? "Couldn't load this chart. Check your connection and try again."
+        : "Loading\u2026"));
+      if (!song.failed) {
+        loadChart(song).then(function () {
+          if (currentSongId === song.id) renderSong(song);
+        });
+      }
+      window.scrollTo(0, 0);
+      return;
+    }
+
     var originalKey = song.key;
     var targetKey = state.keyBySong[song.id] || originalKey;
 
@@ -393,8 +497,8 @@
 
     if (!song.hasChart) {
       app.appendChild(el("p", "empty",
-        "The chart for this song hasn't been added yet. Paste it into songs.js " +
-        "from your church's licensed copy (e.g. CCLI SongSelect)."));
+        "The chart for this song hasn't been added yet. Paste it into this song's file " +
+        "in the songs folder on GitHub (from your church's licensed copy, e.g. CCLI SongSelect)."));
       window.scrollTo(0, 0);
       return;
     }
@@ -473,18 +577,45 @@
     window.scrollTo(0, 0);
   }
 
+  var currentSongId = null;
+  var refreshList = null; // set while the list page is showing
+
   function route() {
     var match = location.hash.match(/^#\/song\/(.+)$/);
+    refreshList = null;
+    currentSongId = null;
     if (match) {
       var id = decodeURIComponent(match[1]);
       var song = songs.filter(function (s) { return s.id === id; })[0];
-      if (song) return renderSong(song);
+      if (song) {
+        currentSongId = song.id;
+        song.failed = false;
+        return renderSong(song);
+      }
     }
     renderList();
   }
 
   window.addEventListener("hashchange", route);
-  route();
+
+  app.appendChild(el("p", "empty", "Loading songs\u2026"));
+  fetchFileList()
+    .then(function (files) {
+      var seen = {};
+      songs = files.map(songFromFile);
+      songs.forEach(function (s) {
+        var id = slugify(s.title) || "song";
+        s.id = seen[id] ? id + "-" + (++seen[id]) : id;
+        seen[id] = seen[id] || 1;
+      });
+      route();
+      loadAllCharts(function () { if (refreshList) refreshList(); });
+    })
+    .catch(function () {
+      app.innerHTML = "";
+      app.appendChild(el("p", "empty",
+        "Couldn't load the song list. Check your internet connection and reload the page."));
+    });
 
   // Exposed for testing in the browser console.
   window.WorshipApp = {

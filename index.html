@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#14161b">
   <meta name="color-scheme" content="dark">
   <title>Worship Songs</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <header class="topbar">
@@ -17,33 +17,11 @@
   <main id="app"></main>
 
   <script>
-    // Always load the newest song list and app code (skip the browser's saved copy).
+    // Always load the newest app code (skip the browser's saved copy).
     (function () {
-      var v = Date.now();
-      function load(src, next) {
-        var s = document.createElement("script");
-        s.src = src + "?v=" + v;
-        s.onload = next;
-        document.body.appendChild(s);
-      }
-      var songsError = "";
-      window.addEventListener("error", function (e) {
-        if (e.filename && e.filename.indexOf("songs.js") !== -1) {
-          songsError = e.message + " (songs.js line " + e.lineno + ")";
-        }
-      });
-      load("songs.js", function () {
-        if (!window.SONGS) {
-          document.getElementById("app").innerHTML =
-            '<div class="error-box"><strong>The song list has a typing mistake, so it can\'t load.</strong>' +
-            '<p>Common causes: curly quotes \u201C \u201D instead of straight quotes " around a title, artist or key; ' +
-            'a missing comma between songs; or a missing ` at the start or end of a chart.</p>' +
-            '<p class="error-detail"></p></div>';
-          document.querySelector(".error-detail").textContent = songsError;
-          return;
-        }
-        load("app.js");
-      });
+      var s = document.createElement("script");
+      s.src = "app.js?v=" + Date.now();
+      document.body.appendChild(s);
     })();
   </script>
 </body>
