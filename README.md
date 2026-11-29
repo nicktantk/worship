@@ -40,6 +40,8 @@ Chorus words here
 - `[Verse 1]`, `[Chorus]`, `Bridge:` etc. become section labels. `[Interlude] C G D` shows the label with chords under it.
 - Chords can also go inline: `[G]First line of [C]words`.
 
+**Focus (worship plan):** tap **Add focus**, name it, tap songs to add them, reorder with the arrows, then **Create link** and share it. People who open the link see those songs in order, with Previous / Next on each song. Nothing is saved to the repo: the plan lives in the link.
+
 **Adding songs:** tap **+** in the app (or **Add chart** / **Edit this song** on a song), fill in the form, check the **Preview** tab, then **Save**. You can also add or edit files directly on GitHub.
 
 ## The save token (one-off, owner only)

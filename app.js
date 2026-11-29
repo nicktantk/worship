@@ -354,6 +354,7 @@
   var titleEl = document.getElementById("page-title");
   var backEl = document.getElementById("back");
   var addEl = document.getElementById("add");
+  var focusEl = document.getElementById("focus");
 
   var showChords = loadPref("showChords", false);
   var keyBySong = {};     // key picked on the song page, for this visit
@@ -381,7 +382,7 @@
     document.title = title === "Worship Songs" ? title : title + " · Worship Songs";
     backEl.hidden = !back;
     backEl.href = back || "#/";
-    addEl.hidden = !showAdd;
+    addEl.hidden = focusEl.hidden = !showAdd;
     app.innerHTML = "";
   }
 
@@ -440,6 +441,7 @@
   // ---------- Song list ----------
 
   function renderList() {
+    activeFocus = null;
     setPage("Worship Songs", null, true);
 
     var search = el("input", "search");
@@ -451,6 +453,20 @@
     app.appendChild(search);
     app.appendChild(list);
     app.appendChild(none);
+
+    var last = loadPref("lastFocus", null);
+    if (last) {
+      var banner = el("div", "focus-banner");
+      var open = el("a", "", "\u2605 " + last.name);
+      open.href = last.hash;
+      var close = el("button", "", "\u00d7");
+      close.type = "button";
+      close.setAttribute("aria-label", "Hide");
+      close.addEventListener("click", function () { savePref("lastFocus", null); banner.remove(); });
+      banner.appendChild(open);
+      banner.appendChild(close);
+      app.insertBefore(banner, search);
+    }
 
     var sorted = songs.slice().sort(function (a, b) { return a.title.localeCompare(b.title); });
 
@@ -484,7 +500,9 @@
   // ---------- Song page ----------
 
   function renderSong(song) {
-    setPage(song.title, "#/", false);
+    var pos = activeFocus ? activeFocus.ids.indexOf(song.id) : -1;
+    setPage(song.title, pos !== -1 ? activeFocus.hash : "#/", false);
+    if (pos !== -1) app.appendChild(el("p", "focus-pos", activeFocus.name + " \u00b7 " + (pos + 1) + " of " + activeFocus.ids.length));
     if (song.artist) app.appendChild(el("p", "song-meta", song.artist));
 
     if (song.hasChart && !song.loaded) {
@@ -500,6 +518,7 @@
       addChart.href = "#/edit/" + encodeURIComponent(song.id);
       app.appendChild(addChart);
       app.appendChild(el("p", "empty", "The chart for this song hasn't been added yet."));
+      if (pos !== -1) app.appendChild(focusNav(pos));
       return;
     }
 
@@ -508,6 +527,8 @@
       function (on) { showChords = on; savePref("showChords", on); renderSong(song); },
       function (k) { keyBySong[song.id] = k; renderSong(song); }));
     renderChart(app, song.sections, song.key, targetKey, showChords);
+
+    if (pos !== -1) app.appendChild(focusNav(pos));
 
     var edit = el("a", "button subtle", "Edit this song");
     edit.href = "#/edit/" + encodeURIComponent(song.id);
@@ -683,6 +704,188 @@
     });
   }
 
+  // ---------- Focus (a worship plan shared as a link) ----------
+  //
+  // A focus lives entirely in its link: #/focus?name=Sunday&songs=id1,id2
+
+  var activeFocus = null; // the focus last opened, for previous/next on song pages
+  var draft = { name: "", ids: [] };
+
+  function focusHash(name, ids) {
+    return "#/focus?name=" + encodeURIComponent(name) + "&songs=" + ids.map(encodeURIComponent).join(",");
+  }
+
+  function songItem(song, number) {
+    var a = el("a", song.hasChart ? "" : "no-chart");
+    a.href = "#/song/" + encodeURIComponent(song.id);
+    var info = el("div");
+    info.appendChild(el("div", "song-title", (number ? number + ". " : "") + song.title));
+    if (song.artist) info.appendChild(el("div", "song-artist", song.artist));
+    a.appendChild(info);
+    if (!song.hasChart) a.appendChild(el("span", "pending-badge", "No chart yet"));
+    else if (song.key) a.appendChild(el("span", "key-badge", song.key));
+    var li = el("li");
+    li.appendChild(a);
+    return li;
+  }
+
+  function focusNav(pos) {
+    var nav = el("div", "focus-nav");
+    [[pos - 1, "← "], [pos + 1, ""]].forEach(function (pair, i) {
+      var other = findSong(activeFocus.ids[pair[0]] || "");
+      if (!other) { nav.appendChild(el("span")); return; }
+      var a = el("a", "button", i ? other.title + " →" : "← " + other.title);
+      a.href = "#/song/" + encodeURIComponent(other.id);
+      nav.appendChild(a);
+    });
+    return nav;
+  }
+
+  function renderFocus(params) {
+    var name = params.get("name") || "Worship focus";
+    var ids = (params.get("songs") || "").split(",").filter(Boolean);
+    activeFocus = { name: name, ids: ids, hash: location.hash };
+    savePref("lastFocus", { name: name, hash: location.hash });
+    setPage(name, "#/", false);
+
+    var list = el("ul", "song-list");
+    ids.forEach(function (id, i) {
+      var song = findSong(id);
+      if (song) list.appendChild(songItem(song, i + 1));
+      else list.appendChild(el("li", "missing", (i + 1) + ". Song not found (it may have been renamed)"));
+    });
+    app.appendChild(list);
+
+    var edit = el("button", "button subtle", "Edit this focus");
+    edit.type = "button";
+    edit.addEventListener("click", function () {
+      draft = { name: params.get("name") || "", ids: ids.filter(findSong) };
+      location.hash = "#/focus/new";
+    });
+    app.appendChild(edit);
+  }
+
+  function renderFocusBuilder() {
+    setPage("Add focus", "#/", false);
+    var form = el("div", "editor");
+
+    var name = el("input");
+    name.placeholder = "e.g. Sunday 30 Nov";
+    name.value = draft.name;
+    name.addEventListener("input", function () { draft.name = name.value; });
+    form.appendChild(field("Name", name));
+
+    form.appendChild(el("span", "field-label", "Songs in order"));
+    var chosen = el("ol", "focus-chosen");
+    form.appendChild(chosen);
+
+    var result = el("div", "focus-result");
+    var create = el("button", "button primary", "Create link");
+    create.type = "button";
+    form.appendChild(create);
+    form.appendChild(result);
+
+    form.appendChild(el("span", "field-label", "Add songs"));
+    var search = el("input", "search");
+    search.type = "search";
+    search.placeholder = "Search songs";
+    form.appendChild(search);
+    var pick = el("ul", "song-list pick-list");
+    form.appendChild(pick);
+    app.appendChild(form);
+
+    var sorted = songs.slice().sort(function (a, b) { return a.title.localeCompare(b.title); });
+
+    function iconButton(label, text, fn) {
+      var b = el("button", "icon-button", text);
+      b.type = "button";
+      b.setAttribute("aria-label", label);
+      b.addEventListener("click", fn);
+      return b;
+    }
+
+    function move(i, by) {
+      var j = i + by;
+      if (j < 0 || j >= draft.ids.length) return;
+      var t = draft.ids[i]; draft.ids[i] = draft.ids[j]; draft.ids[j] = t;
+      draw();
+    }
+
+    function draw() {
+      result.innerHTML = "";
+      chosen.innerHTML = "";
+      if (!draft.ids.length) chosen.appendChild(el("li", "note", "Tap songs below to add them."));
+      draft.ids.forEach(function (id, i) {
+        var song = findSong(id);
+        var li = el("li");
+        li.appendChild(el("span", "chosen-title", song.title + (song.key ? " (" + song.key + ")" : "")));
+        li.appendChild(iconButton("Move up", "↑", function () { move(i, -1); }));
+        li.appendChild(iconButton("Move down", "↓", function () { move(i, 1); }));
+        li.appendChild(iconButton("Remove", "×", function () { draft.ids.splice(i, 1); draw(); }));
+        chosen.appendChild(li);
+      });
+
+      var q = search.value.trim().toLowerCase();
+      pick.innerHTML = "";
+      sorted.forEach(function (song) {
+        if (q && song.searchText.indexOf(q) === -1) return;
+        var added = draft.ids.indexOf(song.id) !== -1;
+        var b = el("button", "pick" + (added ? " added" : ""));
+        b.type = "button";
+        var info = el("div");
+        info.appendChild(el("div", "song-title", song.title));
+        if (song.artist) info.appendChild(el("div", "song-artist", song.artist));
+        b.appendChild(info);
+        b.appendChild(el("span", "pick-mark", added ? "✓" : "+"));
+        b.addEventListener("click", function () {
+          if (added) draft.ids.splice(draft.ids.indexOf(song.id), 1);
+          else draft.ids.push(song.id);
+          draw();
+        });
+        var li = el("li");
+        li.appendChild(b);
+        pick.appendChild(li);
+      });
+    }
+
+    search.addEventListener("input", draw);
+
+    create.addEventListener("click", function () {
+      result.innerHTML = "";
+      if (!draft.ids.length) { result.appendChild(el("p", "status error", "Add at least one song.")); return; }
+      var hash = focusHash(draft.name.trim() || "Worship focus", draft.ids);
+      var url = location.origin + location.pathname + hash;
+      var box = el("input", "link-box");
+      box.readOnly = true;
+      box.value = url;
+      box.addEventListener("focus", function () { box.select(); });
+      var row = el("div", "link-actions");
+      var copy = el("button", "button primary", "Copy link");
+      copy.type = "button";
+      copy.addEventListener("click", function () {
+        var done = function () { copy.textContent = "Copied ✓"; };
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { box.select(); });
+        else { box.select(); document.execCommand("copy"); done(); }
+      });
+      row.appendChild(copy);
+      if (navigator.share) {
+        var share = el("button", "button", "Share");
+        share.type = "button";
+        share.addEventListener("click", function () {
+          navigator.share({ title: draft.name.trim() || "Worship focus", url: url }).catch(function () {});
+        });
+        row.appendChild(share);
+      }
+      var open = el("a", "button", "Open");
+      open.href = hash;
+      row.appendChild(open);
+      result.appendChild(box);
+      result.appendChild(row);
+    });
+
+    draw();
+  }
+
   // ---------- Routing ----------
 
   function findSong(id) {
@@ -695,6 +898,8 @@
     window.scrollTo(0, 0);
     var hash = location.hash;
     if (hash === "#/add") return renderEditor(null);
+    if (hash === "#/focus/new") return renderFocusBuilder();
+    if (hash.indexOf("#/focus?") === 0) return renderFocus(new URLSearchParams(hash.slice(8)));
     var m = hash.match(/^#\/(song|edit)\/(.+)$/);
     var song = m && findSong(decodeURIComponent(m[2]));
     if (song && m[1] === "edit") return renderEditor(song);
