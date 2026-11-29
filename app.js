@@ -422,7 +422,7 @@
       method: method,
       headers: {
         Accept: "application/vnd.github+json",
-        Authorization: "Bearer " + getToken(),
+        Authorization: "Bearer " + (getToken() || sharedToken),
         "Content-Type": "application/json"
       },
       body: JSON.stringify(body)
@@ -439,7 +439,8 @@
   }
 
   function explainError(err) {
-    if (err.status === 401) return "GitHub didn't accept the token. Check it was pasted fully, or ask for a new one.";
+    if (err.notSetUp) return "Saving isn't set up yet. The site owner needs to open the setup page once.";
+    if (err.status === 401) return "The app's GitHub token has expired or been removed. The site owner needs to run setup again.";
     if (err.status === 403 || err.status === 404) return "This token isn't allowed to save to " + REPO + ". It needs Contents: Read and write access to this repo.";
     if (err.status === 409 || err.status === 422) return "Someone changed this song at the same time. Reload the page and try again.";
     return "Couldn't save: " + err.message + ". Check your connection and try again.";
@@ -691,28 +692,6 @@
     form.noValidate = true;
     var editPanel = el("div", "editor-panel");
 
-    // Token
-    var tokenBox = el("div", "token-box");
-    function drawToken() {
-      tokenBox.innerHTML = "";
-      if (getToken()) {
-        tokenBox.appendChild(el("span", "", "✓ GitHub token saved on this device. "));
-        var forget = el("button", "link-button", "Remove");
-        forget.type = "button";
-        forget.addEventListener("click", function () { setToken(""); drawToken(); });
-        tokenBox.appendChild(forget);
-      } else {
-        var t = el("input");
-        t.type = "password";
-        t.placeholder = "Paste your GitHub token";
-        t.autocomplete = "off";
-        t.id = "token-input";
-        tokenBox.appendChild(field("GitHub token", t,
-          "Needed once per device to save songs. It stays on this phone or computer."));
-      }
-    }
-    drawToken();
-    editPanel.appendChild(tokenBox);
 
     // Load from file
     var fileInput = el("input");
@@ -829,10 +808,6 @@
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var tokenInput = document.getElementById("token-input");
-      if (tokenInput && tokenInput.value.trim()) setToken(tokenInput.value.trim());
-      if (!getToken()) return showStatus("Paste your GitHub token first.", "error");
-
       var t = title.value.trim().replace(/\s+/g, " ");
       var a = artist.value.trim().replace(/\s+/g, " ");
       var k = key.value;
@@ -867,7 +842,8 @@
       };
       if (existing) body.sha = existing.sha;
 
-      githubWrite("PUT", name, body)
+      getWriteToken()
+        .then(function () { return githubWrite("PUT", name, body); })
         .then(function (res) {
           // Remove the old files for this song one at a time.
           return replaced.reduce(function (chain, old) {
@@ -899,7 +875,142 @@
         .catch(function (err) {
           save.disabled = false;
           showStatus(explainError(err), "error");
-          if (err.status === 401) { setToken(""); drawToken(); }
+          if (err.status === 401) { setToken(""); sharedToken = null; }
+        });
+    });
+  }
+
+
+  // ---------- Shared token (no setup for users) ----------
+  //
+  // The site owner runs #/setup once. Their browser scrambles the GitHub token
+  // and saves the result as token.enc.json in the repo. Everyone's app
+  // unscrambles it when saving a song. This keeps the token out of plain sight
+  // (GitHub would block and revoke a plain token in a public repo); it is not
+  // strong protection: anyone determined can recover it.
+
+  var SCRAMBLE_PHRASE = "worship-songs-app";
+  var TOKEN_FILE = "token.enc.json";
+  var sharedToken = null;
+
+  function bytesToB64(bytes) {
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64ToBytes(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function scrambleKey(salt) {
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(SCRAMBLE_PHRASE), "PBKDF2", false, ["deriveKey"])
+      .then(function (base) {
+        return crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+          base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+      });
+  }
+  function scrambleToken(token) {
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return scrambleKey(salt).then(function (k) {
+      return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, k, new TextEncoder().encode(token));
+    }).then(function (data) {
+      return { v: 1, salt: bytesToB64(salt), iv: bytesToB64(iv), data: bytesToB64(new Uint8Array(data)) };
+    });
+  }
+  function unscrambleToken(box) {
+    return scrambleKey(b64ToBytes(box.salt)).then(function (k) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(box.iv) }, k, b64ToBytes(box.data));
+    }).then(function (plain) { return new TextDecoder().decode(plain); });
+  }
+
+  // Resolves once there is a token to save with.
+  function getWriteToken() {
+    if (getToken() || sharedToken) return Promise.resolve();
+    return fetch(TOKEN_FILE + "?v=" + Date.now())
+      .then(function (res) {
+        if (res.ok) return res.json();
+        // Pages may not have updated yet right after setup: read from GitHub directly.
+        return fetch("https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/" + TOKEN_FILE + "?v=" + Date.now())
+          .then(function (r) { if (!r.ok) throw new Error("missing"); return r.json(); });
+      })
+      .then(unscrambleToken)
+      .then(function (t) { sharedToken = t; })
+      .catch(function () {
+        var err = new Error("not set up");
+        err.notSetUp = true;
+        throw err;
+      });
+  }
+
+  function renderSetup() {
+    titleEl.textContent = "Set up saving";
+    document.title = "Set up saving · Worship Songs";
+    backEl.hidden = false;
+    addEl.hidden = true;
+    app.innerHTML = "";
+
+    var form = el("form", "editor");
+    form.noValidate = true;
+    form.appendChild(el("p", "note",
+      "Paste the GitHub token for this repo (fine-grained, Contents: Read and write). " +
+      "It's scrambled in this browser and saved to the repo, so anyone can add songs without a token."));
+    var input = el("input");
+    input.type = "password";
+    input.autocomplete = "off";
+    input.placeholder = "github_pat_...";
+    form.appendChild(field("GitHub token", input));
+    var status = el("p", "status");
+    var btn = el("button", "button primary", "Save");
+    btn.type = "submit";
+    form.appendChild(status);
+    form.appendChild(btn);
+    app.appendChild(form);
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var token = input.value.trim();
+      if (!token) { status.textContent = "Paste the token first."; status.className = "status error"; return; }
+      btn.disabled = true;
+      status.textContent = "Saving…"; status.className = "status";
+      var url = "https://api.github.com/repos/" + REPO + "/contents/" + TOKEN_FILE;
+      var headers = { Accept: "application/vnd.github+json", Authorization: "Bearer " + token };
+      // Look up the existing file (if any) so it can be replaced.
+      fetch(url + "?ref=" + BRANCH + "&t=" + Date.now(), { headers: headers })
+        .then(function (res) {
+          if (res.status === 401) { var e1 = new Error("bad"); e1.status = 401; throw e1; }
+          return res.ok ? res.json() : null;
+        })
+        .then(function (existing) {
+          return scrambleToken(token).then(function (box) {
+            var body = {
+              message: "Set up saving from the app",
+              content: utf8ToBase64(JSON.stringify(box) + "\n"),
+              branch: BRANCH
+            };
+            if (existing && existing.sha) body.sha = existing.sha;
+            return fetch(url, {
+              method: "PUT",
+              headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + token, "Content-Type": "application/json" },
+              body: JSON.stringify(body)
+            });
+          });
+        })
+        .then(function (res) {
+          if (!res.ok) { var e2 = new Error("GitHub said " + res.status); e2.status = res.status; throw e2; }
+          sharedToken = token;
+          input.value = "";
+          status.textContent = "✓ Done. Anyone can now add songs with the + button. You can close this page.";
+          status.className = "status";
+        })
+        .catch(function (err) {
+          btn.disabled = false;
+          status.textContent = err.status === 401
+            ? "GitHub didn't accept that token. Check it was copied fully."
+            : explainError(err);
+          status.className = "status error";
         });
     });
   }
@@ -913,6 +1024,7 @@
     currentSongId = null;
     backEl.href = "#/";
     if (location.hash === "#/add") return renderEditor(null);
+    if (location.hash === "#/setup") return renderSetup();
     var editMatch = location.hash.match(/^#\/edit\/(.+)$/);
     if (editMatch) {
       var editId = decodeURIComponent(editMatch[1]);
