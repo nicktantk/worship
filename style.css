@@ -166,16 +166,6 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
 
 .empty { color: #8b919c; text-align: center; padding: 40px 0; }
 
-.error-box {
-  padding: 16px;
-  border: 1px solid #6b2f2a;
-  border-radius: 10px;
-  background: #2a1614;
-  color: #f2b8b0;
-}
-.error-box p { margin: 8px 0 0; font-size: 0.95rem; }
-.error-detail { font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; }
-
 /* Add button (top bar) */
 .add {
   display: inline-flex;
@@ -211,16 +201,6 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
 .button.primary { background: #5b7bb8; border-color: #5b7bb8; color: #fff; }
 .button.subtle { margin-top: 12px; font-weight: 500; color: #a0a6b1; }
 .button:disabled { opacity: 0.6; cursor: default; }
-.link-button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #9fb6e0;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 /* Editor */
 .editor { display: flex; flex-direction: column; gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; }
@@ -237,21 +217,12 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
   font-size: 1rem;
 }
 .editor input:focus, .editor select:focus, .editor textarea:focus { outline: 2px solid #5b7bb8; outline-offset: -1px; }
-.file-input { color: #a0a6b1; font-size: 0.9rem; }
 .chart-input {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace !important;
   font-size: 0.9rem !important;
   line-height: 1.45;
   white-space: pre;
   overflow-x: auto;
-}
-.token-box {
-  padding: 12px 14px;
-  border: 1px solid #262a33;
-  border-radius: 10px;
-  background: #14161b;
-  font-size: 0.9rem;
-  color: #a0a6b1;
 }
 .editor-panel { display: flex; flex-direction: column; gap: 14px; }
 .editor-panel[hidden] { display: none; }
@@ -280,18 +251,3 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
 .status { margin: 0; font-size: 0.9rem; color: #a0a6b1; min-height: 1.2em; }
 .status.error { color: #f2b8b0; }
 .status.warn { color: #e0a070; }
-
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
-  max-width: calc(100% - 32px);
-  padding: 12px 16px;
-  border-radius: 10px;
-  background: #263042;
-  color: #e6e6e6;
-  font-size: 0.95rem;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
-  z-index: 20;
-}

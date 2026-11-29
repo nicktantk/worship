@@ -1,45 +1,28 @@
 # Worship Songs
 
-A simple song-sheet web app for the cell group worship team.
+A song-sheet web app for the cell group worship team, hosted free on GitHub Pages at https://nicktantk.github.io/worship/.
 
 - **Everyone** sees clean lyrics by default.
-- **Musicians** flip the **Chords** switch to see chords above the lyrics, and can transpose to **C, D, E or G**.
-- It's all static files, with no server or database, so it's free to host on GitHub Pages.
+- **Musicians** flip the **Chords** switch to see chords above the lyrics, and can change key to **C, D, E or G**.
+- **Anyone** can add or edit songs in the app. No accounts or tokens needed.
 
-## Put it on GitHub Pages
+## Files
 
-1. Create a new repository on GitHub (e.g. `worship-songs`). It can be public or private, but Pages on private repos needs a paid plan.
-2. Upload these files to the root of the repo: `index.html`, `style.css`, `app.js`, `README.md` and the `songs` folder.
-3. Go to **Settings → Pages**. Under *Build and deployment*, choose **Deploy from a branch**, branch **main**, folder **/ (root)**, then **Save**.
-4. After a minute the site is live at `https://<your-username>.github.io/worship-songs/`.
-5. On a phone, open the link and use **Add to Home Screen** so it opens like an app.
+| File | What it is |
+|---|---|
+| `index.html`, `style.css`, `app.js` | The app |
+| `songs/` | One text file per song |
+| `token.enc.json` | The GitHub token the app saves with, encrypted (see below) |
 
-## Adding or editing songs
+## Songs
 
-Every song is its own text file in the **`songs`** folder, named:
+Each song is a file in `songs/` named `Title_Artist_Key.txt`, e.g. `Way Maker_Leeland_E.txt`.
 
-```
-Title_Artist_Key.txt
-```
+- **Key** is the key the chords are written in. Leave it off (`Title_Artist.txt`) while the song has no chart; an empty file shows as "No chart yet".
+- Don't use `_ / \ : * ? " < > |` in titles or artists.
+- The app sorts songs alphabetically itself.
 
-For example `Way Maker_Leeland_E.txt`. Use underscores `_` only to separate the three parts.
-
-- **Key** is the key the chords are written in (C, D, E, G, Bb, F#m...). The app changes key from it. Leave it off (`Title_Artist.txt`) until the chart is added.
-- **An empty file** shows in the app as "No chart yet".
-- **Don't use these in a title:** `_` `/` `\` `:` `*` `?` `"` `<` `>` `|`
-- The app sorts songs alphabetically by itself, so file order doesn't matter.
-
-### In the app (easiest)
-
-Tap **+** at the top of the song list to add a song, or open a song and tap **Add chart** / **Edit this song**. Fill in the title, artist and key, paste the chart (or pick a `Title_Artist_Key.txt` file), switch to the **Preview** tab to see exactly how it will look (try the chords switch and other keys), then press **Save**. The app saves it to GitHub for you, replacing the "No chart yet" placeholder if there is one.
-
-Nobody needs a token to save. The site owner sets this up once: open `https://nicktantk.github.io/worship/#/setup`, paste a fine-grained GitHub token (Only select repositories → `worship`, Contents: Read and write) and press **Save**. The browser scrambles the token and saves it to the repo as `token.enc.json`; the app uses it when anyone saves a song. To change or cut off access, delete the token on GitHub (saving stops) and run setup again with a new one.
-
-Note: the scrambling keeps GitHub from blocking the token, but someone determined could still recover it and edit the repo. Every change is in the GitHub history, so anything can be undone. Never commit a plain token: GitHub blocks it and revokes it.
-
-### Typing a chart
-
-The file contains just the chart, with chords on the line above the words:
+The file holds just the chart, with chords on the line above the words:
 
 ```
 [Verse 1]
@@ -53,19 +36,38 @@ C         G
 Chorus words here
 ```
 
-- Line each chord up above the syllable it lands on. Use spaces, not tabs.
-- Section names like `[Verse 1]`, `[Chorus]`, `Bridge:` become labels.
-- `[Interlude] C G D` shows the label with the chords under it.
-- Inline chords (`[G]First line of [C]words`) also work.
+- Line each chord up above its syllable, using spaces (not tabs).
+- `[Verse 1]`, `[Chorus]`, `Bridge:` etc. become section labels. `[Interlude] C G D` shows the label with chords under it.
+- Chords can also go inline: `[G]First line of [C]words`.
 
-### On GitHub
+**Adding songs:** tap **+** in the app (or **Add chart** / **Edit this song** on a song), fill in the form, check the **Preview** tab, then **Save**. You can also add or edit files directly on GitHub.
 
-- **Add a song:** open the `songs` folder → **Add file → Create new file** → type the file name and paste the chart → **Commit changes**.
-- **Add a chart to an existing song:** open its file → pencil icon → paste the chart. To add the key, rename the file (edit the name box at the top) → **Commit changes**.
-- New songs appear in the app right away; a brand-new chart can take a minute to show.
+## The save token (one-off, owner only)
 
-The app gets the list of files from GitHub. GitHub allows about 60 list requests per hour per internet connection, and the app keeps the last list it saw, so normal use stays well under that.
+Saving uses a fine-grained GitHub token (Only select repositories → `worship`, Contents: Read and write), stored in the repo **encrypted** as `token.enc.json`. A plain token can't be committed: GitHub blocks it and revokes it.
+
+The encryption only hides the token from GitHub's scanner: the phrase that unlocks it is in `app.js`, so a determined person could recover it. Every change is in the GitHub history and can be undone.
+
+**To replace the token** (expired, or to cut off access): delete the old token on GitHub, create a new one, then on a computer:
+
+1. Open https://nicktantk.github.io/worship/ in Chrome, press F12 and open the **Console** tab.
+2. Paste this, press Enter and paste the new token when asked:
+
+   ```js
+   (async () => {
+     const t = prompt("New GitHub token"), enc = new TextEncoder();
+     const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+     const base = await crypto.subtle.importKey("raw", enc.encode("worship-songs-app"), "PBKDF2", false, ["deriveKey"]);
+     const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+       base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+     const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(t)));
+     const b64 = a => btoa(String.fromCharCode(...a));
+     console.log(JSON.stringify({ v: 1, salt: b64(salt), iv: b64(iv), data: b64(data) }));
+   })();
+   ```
+
+3. Copy the line it prints, open `token.enc.json` on GitHub, click the pencil, replace everything with it and **Commit changes**.
 
 ## Song licensing
 
-Most contemporary worship songs are copyrighted. Only add charts your church is licensed to use (e.g. under its CCLI licence; SongSelect can export ChordPro), and keep the link within the church.
+Most contemporary worship songs are copyrighted. Only add charts your church is licensed to use (e.g. under its CCLI licence), and keep the link within the church.
