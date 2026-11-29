@@ -933,6 +933,18 @@
 
   window.addEventListener("hashchange", route);
 
+  // One-tap setup link: https://.../worship/#token=XXXX saves the token on
+  // this device, then removes it from the address bar and browser history.
+  var tokenSetup = location.hash.match(/^#token=([A-Za-z0-9_]+)$/);
+  if (tokenSetup) {
+    setToken(tokenSetup[1]);
+    try { history.replaceState(null, "", location.pathname + location.search + "#/"); }
+    catch (e) { location.hash = "#/"; }
+    var toast = el("div", "toast", "\u2713 Set up to add songs. Tap + to add one.");
+    document.body.appendChild(toast);
+    setTimeout(function () { toast.remove(); }, 4000);
+  }
+
   app.appendChild(el("p", "empty", "Loading songs\u2026"));
   fetchFileList()
     .then(function (files) {
